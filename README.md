@@ -252,6 +252,21 @@ After installing and authenticating the plugin, ask in your own words, for examp
 - `Generate a voiceover and background music.`
 - `帮我把这段口播剪干净，加上字幕。`
 
+## Workflow Walkthroughs
+
+Step-by-step video guides showing real end-to-end edits with ChatCut and connected AI agents:
+
+- [Edit YouTube Videos With Claude Code and ChatCut MCP](https://chatcut.io/blog/edit-youtube-videos-with-claude-code-workflow)
+- [Codex YouTube Video Editing Workflow Test](https://chatcut.io/blog/codex-youtube-video-editing-workflow-test)
+- [Remake a Launch Video With Grok Bot and ChatCut](https://chatcut.io/blog/remake-launch-video-with-grok-bot)
+- [How to Repurpose One Podcast Into a Week of Videos](https://chatcut.io/blog/repurpose-one-podcast-into-a-week-of-videos)
+- [AI Rough Cut and XML Export for Premiere Pro and DaVinci Resolve](https://chatcut.io/blog/ai-rough-cut-export-xml-premiere-davinci)
+- [ChatGPT Motion Graphics Without After Effects](https://chatcut.io/blog/chatgpt-motion-graphics-without-after-effects)
+- [Code-Generated Motion Graphics Without AIGC Video Models](https://chatcut.io/blog/code-generated-motion-graphics-without-aigc)
+- [How to Clone Your Voice to Fix Video Mistakes Without Reshooting](https://chatcut.io/blog/fix-mistakes-in-video-with-ai-voice-clone)
+- [AI Color Grading by Prompt](https://chatcut.io/blog/ai-color-grading-video-by-prompt)
+- [Turn One Product Photo Into an AI Video Ad](https://chatcut.io/blog/turn-one-product-photo-into-ai-video-ad)
+
 ## Repository
 
 The public plugin repository is:
