@@ -690,9 +690,10 @@ mapped in context while waiting.
 
 The free plan can attempt one clone and listen to its preview, but cannot use a
 cloned voice for final TTS. Paid custom-voice slots depend on the active
-subscription tier returned by `voiceSlotLimit` / `voiceSlotsUnlimited` (1 on
-100-credit, 3 on 200-credit, 5 on 400-credit, and unlimited on 800+ credit
-plans); a ready or processing voice occupies one slot. Slot access does not
+subscription tier and billing interval returned by `voiceSlotLimit` /
+`voiceSlotsUnlimited` (1 on 100-credit; 2 on monthly 200-credit; 4 on monthly
+400-credit; unlimited on annual 200/400-credit and all 800+ credit plans); a
+ready or processing voice occupies one slot. Slot access does not
 include free generation: final cloned-voice TTS uses the normal
 voice-generation credits, deducted only after generation succeeds. The backend
 is authoritative for all three rules.

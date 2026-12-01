@@ -37,6 +37,6 @@ test("voice skills describe tier-based custom voice slots instead of stale floor
     const content = await readFile(join(root, rel), "utf8");
     assert.doesNotMatch(content, /floor\(monthly plan credits \/ 100\)/i, rel);
     assert.match(content, /voiceSlotLimit/i, rel);
-    assert.match(content, /1 on[\s\S]*100-credit[\s\S]*3 on[\s\S]*200-credit[\s\S]*5 on[\s\S]*400-credit[\s\S]*unlimited on[\s\S]*800\+/i, rel);
+    assert.match(content, /1 on[\s\S]*100-credit[\s\S]*2 on monthly 200-credit[\s\S]*4 on monthly[\s\S]*400-credit[\s\S]*unlimited on annual 200\/400-credit and all 800\+/i, rel);
   }
 });
