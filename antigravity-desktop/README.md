@@ -7,7 +7,7 @@ It is Desktop only. It contains one Skill and no MCP server of its own, so it ne
 ## Requirements
 
 - Antigravity App, CLI or IDE with plugin support, running on the user's own computer.
-- macOS 13 or newer (Apple Silicon or Intel), or Windows 10 or newer (x64), with a graphical desktop. Linux is not supported.
+- macOS 13 or newer (Apple Silicon or Intel), Windows 10 or newer (x64), or Linux (x64, glibc), with a graphical desktop.
 - A ChatCut account for sign-in. Paid generation uses ChatCut credits and may need a paid plan.
 
 No Node.js, npm or other local tools are needed.

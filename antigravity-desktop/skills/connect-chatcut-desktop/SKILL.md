@@ -15,11 +15,11 @@ If `chatcut_desktop` tools are available in this conversation, call `get_active_
 
 ## 2. Install Desktop on this computer
 
-Confirm that commands run on the user's own macOS 13+ or Windows 10+ x64 computer with a graphical desktop. A Linux, headless or remote shell cannot install the app on another computer: explain that and keep the request for a supported computer.
+Confirm that commands run on the user's own macOS 13+, Windows 10+ x64, or Linux x64 (glibc) computer with a graphical desktop. A headless or remote shell on another computer cannot install the app on the user's computer: explain that and keep the request for a supported computer.
 
 Read the complete official guide with `curl -fsSL https://chatcut.io/desktop` (`curl.exe` on Windows). Follow it for installation and sign-in, and run its installer with this plugin's install source:
 
-macOS:
+macOS or Linux (x64):
 
 ```sh
 curl -fsSL https://chatcut.io/install.sh | CHATCUT_INSTALL_SOURCE=antigravity_marketplace sh
@@ -41,7 +41,7 @@ The installer opens ChatCut and also a browser sign-in page. They are the same s
 
 Until ChatCut Desktop registers Antigravity itself, do this right after installing:
 
-1. Check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
+1. Check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Linux `${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
 2. Run `agy mcp list`. If `chatcut_desktop` already points at that launcher, keep it. If it points at an old ChatCut launcher that no longer exists, replace it. If it points at anything else, ask before replacing it, because `agy mcp add` overwrites an entry with the same name.
 3. Register it with the expanded absolute launcher path:
 
