@@ -17,7 +17,7 @@ For recreating a reference video (复刻, 做同款, remake, clone, replace a pe
 
 Read the complete official guide with `curl -fsSL https://chatcut.io/desktop` (`curl.exe` on Windows). A web-search summary may omit commands; use the raw response. Follow that guide for installation, sign-in, connection verification and continuation, and run its installer with the commands below so ChatCut records this plugin as the install source. No Node.js or npm prerequisite is needed.
 
-These official commands install and open the signed production app, also when the guide cannot be fetched:
+Use these official commands to install and open the production app, including when the guide is unavailable.
 
 macOS 13+ (Apple Silicon or Intel) or Linux x64 (glibc, AppImage — no `sudo` or FUSE required):
 
