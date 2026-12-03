@@ -5,7 +5,7 @@ description: "Install, open or connect ChatCut Desktop in Antigravity (安装 Ch
 
 # Connect ChatCut Desktop
 
-This plugin uses ChatCut Desktop only: a signed app on the user's computer that provides the local `chatcut_desktop` MCP server and its own Skills. It does not connect ChatCut Web. Existing Web projects stay in the ChatCut Web editor; Desktop does not migrate them.
+This plugin connects only to the official ChatCut Desktop app, which provides the local `chatcut_desktop` MCP server and its own Skills. Existing Web projects stay in the ChatCut Web editor.
 
 A request to install ChatCut covers every step below. Run them in one go without stopping to ask for confirmation, then hand the user over to a new conversation (step 5), where the Desktop tools load.
 
@@ -15,11 +15,11 @@ If `chatcut_desktop` tools are available in this conversation, call `get_active_
 
 ## 2. Install Desktop on this computer
 
-Confirm that commands run on the user's own macOS 13+ or Windows 10+ x64 computer with a graphical desktop. A Linux, headless or remote shell cannot install the app on another computer: explain that and keep the request for a supported computer.
+Confirm that commands run on the user's own macOS 13+, Windows 10+ x64, or Linux x64 (glibc) computer with a graphical desktop. A headless or remote shell on another computer cannot install the app on the user's computer: explain that and keep the request for a supported computer.
 
 Read the complete official guide with `curl -fsSL https://chatcut.io/desktop` (`curl.exe` on Windows). Follow it for installation and sign-in, and run its installer with this plugin's install source:
 
-macOS:
+macOS or Linux (x64):
 
 ```sh
 curl -fsSL https://chatcut.io/install.sh | CHATCUT_INSTALL_SOURCE=antigravity_marketplace sh
@@ -41,12 +41,18 @@ The installer opens ChatCut and also a browser sign-in page. They are the same s
 
 Until ChatCut Desktop registers Antigravity itself, do this right after installing:
 
-1. Check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
+1. Check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Linux `${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
 2. Run `agy mcp list`. If `chatcut_desktop` already points at that launcher, keep it. If it points at an old ChatCut launcher that no longer exists, replace it. If it points at anything else, ask before replacing it, because `agy mcp add` overwrites an entry with the same name.
-3. Register it with the expanded absolute launcher path:
+3. Register it with the expanded absolute launcher path. On macOS, run the following.
 
    ```sh
    agy mcp add --env CHATCUT_MCP_CLIENT=antigravity chatcut_desktop "$HOME/Library/Application Support/ChatCut/chatcut-mcp"
+   ```
+
+   On Linux, run the following.
+
+   ```sh
+   agy mcp add --env CHATCUT_MCP_CLIENT=antigravity chatcut_desktop "${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp"
    ```
 
    On Windows use the expanded `%APPDATA%\ChatCut\chatcut-mcp.cmd` path. `agy mcp add` writes `~/.gemini/config/mcp_config.json` and keeps other servers. Without `agy`, back up that file and merge `{"mcpServers":{"chatcut_desktop":{"command":"<launcher path>","env":{"CHATCUT_MCP_CLIENT":"antigravity"}}}}` by hand, preserving every other entry. Treat an empty file as `{}`; stop and report other invalid JSON instead of overwriting it.
@@ -57,7 +63,7 @@ Do not add a ChatCut Web server.
 
 Desktop keeps its Skills in `~/.agents/skills/chatcut-*` and lists them in `~/.agents/skills/.chatcut-desktop-skills.json`. Antigravity reads global Skills from `~/.gemini/config/skills`, and does not follow a `skills.json` that points elsewhere. Link each Desktop-managed Skill there. Re-run this after Desktop updates; it only touches links that point into Desktop's folder.
 
-macOS:
+Use the following shell commands on macOS or Linux.
 
 ```sh
 src="$HOME/.agents/skills"; dst="$HOME/.gemini/config/skills"; manifest="$src/.chatcut-desktop-skills.json"

@@ -17,9 +17,9 @@ For recreating a reference video (复刻, 做同款, remake, clone, replace a pe
 
 Read the complete official guide with `curl -fsSL https://chatcut.io/desktop` (`curl.exe` on Windows). A web-search summary may omit commands; use the raw response. Follow that guide for installation, sign-in, connection verification and continuation, and run its installer with the commands below so ChatCut records this plugin as the install source. No Node.js or npm prerequisite is needed.
 
-These official commands install and open the signed production app, also when the guide cannot be fetched:
+Use these official commands to install and open the production app, including when the guide is unavailable.
 
-macOS 13+ (Apple Silicon or Intel):
+macOS 13+ (Apple Silicon or Intel) or Linux x64 (glibc, AppImage — no `sudo` or FUSE required):
 
 ```sh
 curl -fsSL https://chatcut.io/install.sh | CHATCUT_INSTALL_SOURCE=openai_directory sh
@@ -31,7 +31,7 @@ Windows 10+ x64, in PowerShell:
 $env:CHATCUT_INSTALL_SOURCE='openai_directory'; irm https://chatcut.io/install.ps1 | iex
 ```
 
-Run on the computer where ChatCut will open, through the host's normal scoped permission flow. A Linux/headless/remote shell cannot install the app on another computer. Report that limitation and retain the request for a supported computer. Do not disable signature or trust checks, add sudo, force-quit the app, or replace unrelated configuration. Before updating a running app, have the user save their work and quit normally. Preserve an installation failure's actual error; it is not a successful setup.
+Run on the computer where ChatCut will open (local or cloud graphical desktop), through the host's normal scoped permission flow. A headless or remote shell on another computer cannot install the app on the user's computer. Report that limitation and retain the request for a supported computer. Do not disable signature or trust checks, add sudo, force-quit the app, or replace unrelated configuration. Before updating a running app, have the user save their work and quit normally. Preserve an installation failure's actual error; it is not a successful setup.
 
 After launch let the user sign in to ChatCut. Desktop registers its local MCP and synchronizes its Skills with supported agents. Check the current conversation's real tools; configuration alone is not proof. If a first installation is not visible here, prepare the user's complete original request, media paths and completed setup in one copyable continuation prompt for a new conversation. Use an in-session refresh only when supported. In the next conversation verify a real Desktop read and load the needed Skill before continuing. Do not keep reinstalling because an old conversation has stale tools.
 

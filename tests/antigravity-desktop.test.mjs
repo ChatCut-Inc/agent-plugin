@@ -27,3 +27,11 @@ test("Antigravity Desktop Skill installs with its own source and never connects 
   assert.doesNotMatch(skill, /user's agreement|getting the user's agreement/);
   assert.match(skill, /## 5\. Continue in a new conversation/);
 });
+
+test("Antigravity Desktop Skill registers the Linux launcher and links Desktop Skills", async () => {
+  const skill = await read("skills/connect-chatcut-desktop/SKILL.md");
+  assert.ok(skill.includes(
+    'agy mcp add --env CHATCUT_MCP_CLIENT=antigravity chatcut_desktop "${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp"',
+  ));
+  assert.match(skill, /macOS or Linux\.\n\n```sh\nsrc="\$HOME\/\.agents\/skills"/);
+});
