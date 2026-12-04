@@ -57,6 +57,7 @@ const ANTIGRAVITY_WEB_VERBATIM = [
   ["antigravity/skills/video-gen/references/omni.md", "codex/skills/video-gen/references/omni.md"],
   ["antigravity/skills/video-gen/references/seedance2.md", "codex/skills/video-gen/references/seedance2.md"],
   ["antigravity/skills/video-gen/references/seedance25.md", "codex/skills/video-gen/references/seedance25.md"],
+  ["antigravity/skills/video-remake/SKILL.md", "codex/skills/video-remake/SKILL.md"],
   ["antigravity/skills/video-translation/SKILL.md", "codex/skills/video-translation/SKILL.md"],
   ["antigravity/skills/visual-analysis/scripts/concat-images.mjs", "codex/skills/visual-analysis/scripts/concat-images.mjs"],
   ["antigravity/skills/voice/references/fix-spoken-mistakes.md", "codex/skills/voice/references/fix-spoken-mistakes.md"],

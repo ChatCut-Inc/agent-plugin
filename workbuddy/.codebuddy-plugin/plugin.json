@@ -20,6 +20,7 @@
     "./skills/verification",
     "./skills/widget-forms",
     "./skills/video-gen",
+    "./skills/video-remake",
     "./skills/voice"
   ],
   "homepage": "https://chatcut.io",
@@ -29,7 +30,8 @@
     "video-editing",
     "captions",
     "motion-graphics",
-    "ai-video"
+    "ai-video",
+    "video-remake"
   ],
   "expertType": "agent",
   "agentName": "chatcut-video-editor",

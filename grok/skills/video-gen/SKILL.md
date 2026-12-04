@@ -11,6 +11,8 @@ Submits one video generation job per call and returns a `jobId`. Job status and 
 
 Any time the user wants to generate a video clip — text-to-video, image-to-video, first-last-frame transition, reference-based generation, or generatively editing / extending an existing video (producing new generated footage based on a source clip; not timeline trimming).
 
+For remaking or cloning a source video while preserving its motion, camera, and timing — swapping people, products, clothing, place, or look (视频复刻/爆款复刻/做同款/换人/换背景/换商品) — read `video-remake` first and use `submit_video_remake` instead of `submit_video`.
+
 ## Models
 
 | Model            | Reference                                                    | Strengths                                                                                                                                                                                                                                           |
