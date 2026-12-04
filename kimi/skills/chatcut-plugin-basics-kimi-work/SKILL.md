@@ -63,4 +63,4 @@ Talk about content and outcomes, not mechanics. Never mention MCP tool names, `b
 - Establish the target project before nontrivial work: `list_projects` / `create_project` / `target_project`. `list_projects` is discovery — do not silently retarget to a listed project the user did not choose.
 - Do not write directly to any database, guess hidden IDs, or call guessed ChatCut URLs; read ids from tool results or the `/editor/<projectId>` URL.
 - A project-specific access failure is an auth/session problem, not a debugging task: confirm the connector account, the exact project id, and the user's access.
-- Media import, export, generation, and other task-specific workflows: follow the corresponding official ChatCut task skills when installed, substituting the host mechanics above; otherwise work from MCP tool schemas.
+- Media import, export, video remake (`video-remake`), generation, and other task-specific workflows: follow the corresponding official ChatCut task skills when installed, substituting the host mechanics above; otherwise work from MCP tool schemas.

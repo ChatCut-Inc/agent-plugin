@@ -1,6 +1,6 @@
 ---
 name: connect-chatcut-desktop
-description: "Install, download, open or connect ChatCut Desktop (安装 ChatCut), or start editing or recreating a video with it: edit or cut a video, add captions or subtitles, clean up a talking-head recording, or recreate a viral or reference video with the user's own footage (剪视频、加字幕、剪口播、复刻爆款、复刻视频、做同款). Reuse an existing Desktop connection and its bundled video-gen Skill. For existing Web projects or an explicit Web request, keep the hosted workflow."
+description: "Install, download, open or connect ChatCut Desktop (安装 ChatCut), or start editing or recreating a video with it: edit or cut a video, add captions or subtitles, clean up a talking-head recording, or recreate a viral or reference video with the user's own footage (剪视频、加字幕、剪口播、复刻爆款、复刻视频、做同款). Reuse an existing Desktop connection and its bundled Skills. For existing Web projects or an explicit Web request, keep the hosted workflow."
 ---
 
 # Connect ChatCut Desktop
@@ -11,7 +11,7 @@ Use ChatCut Desktop for a new ChatCut installation. Keep Web projects and origin
 
 If local `chatcut_desktop` tools are exposed, call `get_active_project`. A successful `surface: "desktop"` result, including a null project, means setup is ready: continue the user's request without reinstalling. When running inside ChatCut's managed agent, use its bound tools and built-in Skills directly.
 
-For recreating a reference video (复刻, 做同款, remake, clone, replace a person/product while keeping the motion), read Desktop's bundled `video-gen` Skill and the live `submit_video_remake` tool description. Keep the user's source and reference images. Ask only for missing materials, then quote duration and credits and obtain confirmation before generation. Do not use hosted Web generation tools as a substitute. If the user instead wants to edit their own footage to match a reference’s cuts, captions or packaging, use the matching editing Skill. Voice cloning is a voice workflow, not video recreation. An optional named Workflow Skill can be loaded with Desktop's `manage_skill`.
+For recreating a reference video (复刻, 做同款, remake, clone, replace a person/product while keeping the motion), read Desktop's bundled `chatcut-viral-video-cloner` Skill (which loads the live **Viral Video Cloner** workflow via `manage_skill`) and the live `submit_video_remake` tool description. Keep the user's source and reference images. Ask only for missing materials, then quote duration and credits and obtain confirmation before generation. Do not use hosted Web generation tools as a substitute. If the user instead wants to edit their own footage to match a reference’s cuts, captions or packaging, use the matching editing Skill. Voice cloning is a voice workflow, not video recreation. An optional named Workflow Skill can be loaded with Desktop's `manage_skill`.
 
 ## Install on the same computer
 

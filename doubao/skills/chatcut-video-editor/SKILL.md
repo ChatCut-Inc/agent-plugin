@@ -1,6 +1,6 @@
 ---
 name: chatcut-video-editor
-description: 用 ChatCut 通过自然语言完成视频剪辑和素材生成，制作口播、Vlog、解说与产品介绍视频。支持精剪、字幕、转场、配乐和 MG 动画，保留可继续手动调整的多轨道时间线，并可导出成片。
+description: 用 ChatCut 通过自然语言完成视频剪辑、视频复刻和素材生成，制作口播、Vlog、解说与产品介绍视频。支持精剪、字幕、转场、配乐、爆款复刻（换人/换背景/换商品）和 MG 动画，保留可继续手动调整的多轨道时间线，并可导出成片。
 metadata:
   version: "1.0.7"
 ---
@@ -153,7 +153,11 @@ Desktop 时间线。
 5. **先结构后包装**：先完成口播精剪、叙事节奏和镜头编排，再处理字幕、
    B-roll、转场、滤镜、音频和 Motion Graphics。
 6. **使用真实契约**：新版以 `get_guidelines` 返回的操作 schema 为准，旧版以
-   直接暴露的工具 schema 为准；不臆造参数或返回值。
+   直接暴露的工具 schema 为准；不臆造参数或返回值。进行视频复刻、爆款复刻、
+   做同款或保留原片动作/节奏替换人物、商品、服装、场景时，先读取同步的
+   `chatcut-viral-video-cloner` Skill（或通过 `manage_skill` 加载
+   `Viral Video Cloner` 预设）并走 `submit_video_remake`，不要直接裸调
+   `submit_video`。
 7. **付费生成门禁**：执行任何可能消耗 ChatCut credits 的 `submit_*` 操作前，
    说明内容、数量和关键规格并取得明确确认；失败后不要自动重复扣费任务。
    通过 `execute` 执行时同样适用。直接编写可编辑 Motion Graphics 不属于付费生成。

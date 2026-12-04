@@ -37,6 +37,7 @@
     "./skills/transcription",
     "./skills/verification",
     "./skills/video-gen",
+    "./skills/video-remake",
     "./skills/video-translation",
     "./skills/voice",
     "./skills/widget-forms"
