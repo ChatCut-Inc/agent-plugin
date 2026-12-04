@@ -50,7 +50,7 @@ Otherwise stay on `seedance-2-5`.
 
 **For revising a clip that already exists**, the choice is made in Step 4 — not here. A revision request is not a reason to change the default for future fresh generations. Omni 1.1 replaces the previous Omni choice; keep the `omni` alias and do not invent a second legacy choice.
 
-Access note: all eight models require ChatCut paid video-generation entitlement (subscription or paid credits). Never present another model as a free workaround for a subscription gate; offer free Motion Graphic animation instead when the user asks for a free path.
+Access note: all ChatCut-hosted video generation models require an active paid ChatCut subscription and consume credits; a credit-pack purchase alone does not unlock video generation without a subscription. Never present another video model as a free workaround for a subscription gate. If the user asks for a path without AI video generation, offer code-rendered Motion Graphics (local editing and timeline tools via an external agent do not consume ChatCut credits, while ChatCut's built-in agent consumes credits).
 
 ## Tool Params
 
