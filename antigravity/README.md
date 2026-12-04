@@ -50,7 +50,7 @@ Use this route for existing Web projects or an explicit Web choice. The plugin p
 After Marketplace approval, open **Customizations → Marketplace → ChatCut → Add**, or run:
 
 ```bash
-agy plugin install chatcut@antigravity-plugins-official
+agy plugin install chatcut@antigravity-plugins-partners
 ```
 
 Before approval, obtain this repository from GitHub or use an existing local clone, then install the package:
@@ -128,9 +128,9 @@ LICENSE                      Apache License 2.0
 
 ## Support
 
-- Product and documentation: [chatcut.io](https://chatcut.io)
+- Product and documentation: [chatcut.io/antigravity-plugin](https://chatcut.io/antigravity-plugin)
+- Support: [chatcut.io/contact](https://chatcut.io/contact) or `dev@chatcut.io`
 - Privacy and data deletion: `team@chatcut.io`
-- Plugin support: `dev@chatcut.io`
 
 ## License
 

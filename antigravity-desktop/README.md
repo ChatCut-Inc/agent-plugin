@@ -14,7 +14,11 @@ No Node.js, npm or other local tools are needed.
 
 ## Install
 
-After Marketplace approval: **Customizations → Marketplace → ChatCut → Add**.
+After Marketplace approval: **Customizations → Marketplace → ChatCut → Add**, or run:
+
+```bash
+agy plugin install chatcut-desktop@antigravity-plugins-partners
+```
 
 Before approval, install from GitHub:
 
@@ -36,11 +40,9 @@ In one go, without stopping for confirmation:
 
 1. Reuses an existing `chatcut_desktop` connection when one works.
 2. Otherwise installs ChatCut Desktop with the official installer (`CHATCUT_INSTALL_SOURCE=antigravity_marketplace`). The installer opens ChatCut and a browser sign-in page; they are the same sign-in, so the user signs in once in either.
-3. Registers Desktop's launcher as the stdio MCP server `chatcut_desktop` with `agy mcp add`, preserving other servers.
-4. Links Desktop's Skills from `~/.agents/skills` into `~/.gemini/config/skills`, using Desktop's own manifest.
+3. Checks whether ChatCut Desktop automatically registered Antigravity via its local `chatcut-desktop-mcp` plugin; only if absent, falls back to registering Desktop's launcher as `chatcut_desktop` with `agy mcp add`, preserving other servers.
+4. Checks whether Desktop synced its Skills directly into `~/.gemini/config/skills`; only if absent, falls back to linking Desktop's Skills from `~/.agents/skills`, using Desktop's own manifest.
 5. Asks the user to start a new conversation, where Antigravity loads the new tools and Skills, and gives them a ready-to-copy prompt (plus an `agy -i` one-liner in the CLI). Antigravity offers agents no way to open a conversation themselves.
-
-Steps 3 and 4 are temporary: ChatCut Desktop registers Codex, Claude Code and other agents itself but not Antigravity yet. Once it does, the Skill only needs steps 1, 2 and 5.
 
 ## Data and privacy
 
@@ -50,12 +52,12 @@ Steps 3 and 4 are temporary: ChatCut Desktop registers Codex, Claude Code and ot
 
 ## Uninstall
 
-Remove the plugin in Customizations or with `agy plugin uninstall chatcut-desktop`. To disconnect Desktop as well, run `agy mcp remove chatcut_desktop` and delete the `chatcut-*` links in `~/.gemini/config/skills`.
+Remove the plugin in Customizations or with `agy plugin uninstall chatcut-desktop`. To disconnect Desktop as well, disconnect Antigravity inside ChatCut Desktop (which removes its managed `chatcut-desktop-mcp` plugin and synced Skills), or run `agy mcp remove chatcut_desktop` and delete any `chatcut-*` entries in `~/.gemini/config/skills`.
 
 ## Support
 
-- Product and documentation: [chatcut.io](https://chatcut.io)
-- Plugin support: `dev@chatcut.io`
+- Product and documentation: [chatcut.io/antigravity-plugin](https://chatcut.io/antigravity-plugin)
+- Support: [chatcut.io/contact](https://chatcut.io/contact) or `dev@chatcut.io`
 - Privacy and data deletion: `team@chatcut.io`
 
 ## License

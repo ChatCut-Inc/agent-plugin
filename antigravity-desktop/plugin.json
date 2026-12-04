@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "chatcut-desktop",
   "displayName": "ChatCut",
-  "version": "1.0.0",
-  "description": "Edit videos with AI in ChatCut Desktop: install and connect the app, then cut footage, add captions, clean up talking-head recordings, add motion graphics and recreate viral videos with your own footage.",
+  "version": "1.0.1",
+  "description": "Edit videos with AI on a real timeline in ChatCut Desktop: cut footage, add captions and motion graphics, generate media, and recreate viral videos.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Install ChatCut on this computer",
@@ -15,8 +15,8 @@
     "email": "dev@chatcut.io",
     "url": "https://chatcut.io"
   },
-  "homepage": "https://chatcut.io",
-  "repository": "https://github.com/ChatCut-Inc/agent-plugin",
+  "homepage": "https://chatcut.io/antigravity-plugin",
+  "repository": "https://github.com/ChatCut-Inc/agent-plugin/tree/main/antigravity-desktop",
   "license": "Apache-2.0",
   "keywords": [
     "chatcut",
