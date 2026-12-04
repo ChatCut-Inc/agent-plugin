@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const packages = ["codex", "claude", "grok", "cursor", "kimi", "antigravity", "antigravity-desktop", "qwen", "workbuddy", "doubao", "chatcut-desktop-codex-plugin"];
+// `antigravity` and `antigravity-desktop` are excluded here (like `claude-directory`):
+// `agy plugin install` rejects symlinks whose target escapes the plugin root, so both
+// Antigravity packages ship self-contained regular copies verified by dedicated sync tests.
+const packages = ["codex", "claude", "grok", "cursor", "kimi", "qwen", "workbuddy", "doubao", "chatcut-desktop-codex-plugin"];
 
 async function physicalFiles(directory) {
   const files = [];

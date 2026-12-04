@@ -33,17 +33,16 @@ $env:CHATCUT_INSTALL_SOURCE='antigravity_marketplace'; irm https://chatcut.io/in
 
 The download is about 740 MB; tell the user before it starts. Wait for the command to finish. Do not add sudo, disable signature or trust checks, force-quit ChatCut, or automate the Desktop UI. Before updating a running app, have the user save and quit it normally. A failed install is not success: report its actual error.
 
-The installer does not register Antigravity. Lines about agent MCP setup failing, or a list of other agents, do not decide Antigravity's connection: continue with step 3.
+Recent ChatCut Desktop releases automatically register Antigravity via Desktop's local `chatcut-desktop-mcp` plugin and sync Desktop's Skills to `~/.gemini/config/skills`. Installer lines about other agents or optional MCP setup do not decide Antigravity's connection: verify in steps 3 and 4.
 
 The installer opens ChatCut and also a browser sign-in page. They are the same sign-in: tell the user to sign in once, in either the browser page or the ChatCut window. Do not wait for sign-in before continuing; setup does not need it.
 
-## 3. Register `chatcut_desktop` in Antigravity
+## 3. Verify or register `chatcut_desktop` in Antigravity
 
-Until ChatCut Desktop registers Antigravity itself, do this right after installing:
-
-1. Check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Linux `${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
-2. Run `agy mcp list`. If `chatcut_desktop` already points at that launcher, keep it. If it points at an old ChatCut launcher that no longer exists, replace it. If it points at anything else, ask before replacing it, because `agy mcp add` overwrites an entry with the same name.
-3. Register it with the expanded absolute launcher path. On macOS, run the following.
+1. Check whether Desktop already registered its managed plugin: run `agy plugin list --json` and look for an enabled `chatcut-desktop-mcp` entry whose `mcpServers` includes `chatcut_desktop` (or check that `~/.gemini/config/plugins/chatcut-desktop-mcp/mcp_config.json` exists and `chatcut-desktop-mcp` is not disabled in `~/.gemini/config/config.json`). If it is already present and enabled, keep it and skip manual `agy mcp add` so Antigravity does not load a duplicate `chatcut_desktop` server.
+2. Otherwise (older Desktop release or missing managed plugin), check that Desktop's launcher exists: macOS `$HOME/Library/Application Support/ChatCut/chatcut-mcp`, Linux `${XDG_CONFIG_HOME:-$HOME/.config}/ChatCut/chatcut-mcp`, Windows `%APPDATA%\ChatCut\chatcut-mcp.cmd`. If it is missing, Desktop has not finished its first launch: ask the user to open ChatCut, then check again. Never create or edit the launcher.
+3. Run `agy mcp list`. If `chatcut_desktop` already points at that launcher, keep it. If it points at an old ChatCut launcher that no longer exists, replace it. If it points at anything else, ask before replacing it, because `agy mcp add` overwrites an entry with the same name.
+4. Register it with the expanded absolute launcher path. On macOS, run the following.
 
    ```sh
    agy mcp add --env CHATCUT_MCP_CLIENT=antigravity chatcut_desktop "$HOME/Library/Application Support/ChatCut/chatcut-mcp"
@@ -61,7 +60,9 @@ Do not add a ChatCut Web server.
 
 ## 4. Make Desktop's Skills visible
 
-Desktop keeps its Skills in `~/.agents/skills/chatcut-*` and lists them in `~/.agents/skills/.chatcut-desktop-skills.json`. Antigravity reads global Skills from `~/.gemini/config/skills`, and does not follow a `skills.json` that points elsewhere. Link each Desktop-managed Skill there. Re-run this after Desktop updates; it only touches links that point into Desktop's folder.
+Antigravity reads global Skills from `~/.gemini/config/skills`, and does not follow a `skills.json` that points elsewhere. Recent ChatCut Desktop releases sync their Skills directly into `~/.gemini/config/skills` (tracked by `~/.gemini/config/skills/.chatcut-desktop-skills.json`); if that manifest and its `chatcut-*` folders are already present, keep them and skip manual linking.
+
+Otherwise, link each Desktop-managed Skill from `~/.agents/skills/chatcut-*` (listed in `~/.agents/skills/.chatcut-desktop-skills.json`). Re-run this after Desktop updates if needed; it only touches links that point into Desktop's folder.
 
 Use the following shell commands on macOS or Linux.
 
@@ -126,7 +127,7 @@ Introduce how you can help me in these three areas:
 Ask what materials I have and what kind of video I want to make, then guide me step by step based on my answers. Also let me know that I can open ChatCut Desktop at any time to adjust the timeline, captions and motion graphics myself.
 ```
 
-If a new conversation still has no `chatcut_desktop` tools, check that Customizations → Installed MCP Servers lists `chatcut_desktop` as enabled, refresh it there once, and start another conversation.
+If a new conversation still has no `chatcut_desktop` tools, check that Customizations → Installed lists `chatcut-desktop-mcp` (or Installed MCP Servers lists `chatcut_desktop`) as enabled, refresh it there once, and start another conversation.
 
 ## 6. Work in Desktop
 

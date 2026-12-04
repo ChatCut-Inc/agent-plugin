@@ -15,13 +15,16 @@ for (const host of ["codex", "claude", "antigravity", "grok", "kimi", "qwen"]) {
   });
 }
 
-test("Claude and Antigravity share the character skill through repository-relative links", async () => {
-  for (const host of ["claude", "antigravity"]) {
-    assert.equal(
-      await readlink(new URL(`${host}/skills/digital-human/SKILL.md`, root)),
-      "../../../codex/skills/digital-human/SKILL.md",
-    );
-  }
+test("Claude links and Antigravity mirrors the shared character skill", async () => {
+  assert.equal(
+    await readlink(new URL("claude/skills/digital-human/SKILL.md", root)),
+    "../../../codex/skills/digital-human/SKILL.md",
+  );
+  // Antigravity refuses symlinks escaping the plugin root during `agy plugin install`.
+  assert.equal(
+    await read("antigravity/skills/digital-human/SKILL.md"),
+    await read("codex/skills/digital-human/SKILL.md"),
+  );
 });
 
 test("character forms preserve portrait layout, creation and Other without legacy identities", async () => {
