@@ -22,43 +22,23 @@ The rest of this Skill applies to existing Web projects or when the user explici
 
 ## Purpose
 
-Host scope: this skill is written for the Codex host. In Claude Code, use the `chatcut-plugin-basics-claude` skill instead of this one.
-
-Surface scope of the sections below: they cover the hosted ChatCut plugin (`chatcut` MCP server) only. When the conversation uses ChatCut Desktop (`chatcut_desktop*` servers), follow the desktop server's own instructions and skip this skill unless the user explicitly chooses the plugin/web surface — desktop media is registered locally (no uploads) and delivery happens in the ChatCut Desktop window, not a browser.
-
-Use this as the base operating context whenever Codex works with a ChatCut project through the ChatCut plugin.
-
-This skill covers choosing and connecting ChatCut. The editing rules, project onboarding, editor handoff and connector boundaries come from the ChatCut editing guide (last section). Neither provides detailed tool parameters, full task playbooks, or generation prompt recipes; load the matching ChatCut skill and use tool schemas for task-specific workflows.
+This is the Codex edition for the hosted ChatCut plugin (`chatcut` MCP server); in Claude Code use `chatcut-plugin-basics-claude`. When the conversation uses ChatCut Desktop (`chatcut_desktop*` servers), follow that server's instructions and skip this skill unless the user explicitly chooses the hosted Web plugin.
 
 ### MCP setup and authentication
 
-For hosted Web tasks, check the hosted `chatcut` MCP registration and authentication first and use that connection. Missing or unauthenticated hosted tools are not a reason to install Desktop.
+For hosted Web tasks, use the hosted `chatcut` MCP connection; missing or unauthenticated hosted tools are not a reason to install Desktop. Call tools as `mcp__chatcut__*`. If they are available and authenticated, continue without reinstalling or starting a new session. Otherwise check the registration with `codex mcp get chatcut` (or Codex's MCP settings) and use an existing one rather than adding a duplicate:
 
-ChatCut tools are served through the configured Hosted `chatcut` MCP server, whether registered directly or provided by an existing plugin. Route tool calls through `mcp__chatcut__*` and treat the active MCP manifest as the runtime contract.
-
-If the tools are available and authenticated, continue normal work without reinstalling or starting a new session. Otherwise, check registration with `codex mcp get chatcut` (or inspect Codex's MCP settings when the CLI is unavailable). If it exists, use that server and do not create a duplicate. Follow the matching MCP path:
-
-If an existing connection, OAuth attempt, or hosted tool request fails, keep the original error and identify the failing step before retrying login or changing settings. An initial sign-in requirement by itself is expected, not a confirmed connection defect.
-
-1. **Server not registered:** Offer to register the Hosted MCP server directly. Do not install, reinstall, repair, or enable a plugin to obtain the server:
+1. **Not registered:** offer to register it directly (do not install or repair a plugin to get it):
 
 ```sh
 codex mcp add chatcut --url https://api.chatcut.io/api/external-mcp/mcp --oauth-resource https://api.chatcut.io/api/external-mcp/mcp
 ```
 
-Codex stores direct MCP registrations in its `config.toml`, not a project `.mcp.json`. Preserve other configuration and set `http_headers = { "x-chatcut-mcp-surface" = "codex" }` inside the `mcp_servers.chatcut` table created by the command; `codex mcp add` does not expose a static-header flag. If an available ChatCut `.mcp.json` specifies a different URL, OAuth resource, or headers, use those values instead of the example. Never retarget an existing registration or store auth tokens in configuration. Without the CLI, add the same HTTP server and header through the host's MCP settings if supported. Verify registration with `codex mcp get chatcut`, then complete authentication below.
+Then set `http_headers = { "x-chatcut-mcp-surface" = "codex" }` in the `mcp_servers.chatcut` table of Codex's `config.toml` (the command has no header flag). If an available ChatCut `.mcp.json` names a different URL, OAuth resource or headers, use those. Never retarget an existing registration or store tokens in configuration.
 
-2. **Server registered but authentication required:** Offer to run `codex mcp login chatcut` and have the user complete the browser sign-in. Without the CLI, have them re-authorize ChatCut in Codex's MCP/connector settings. Before handing off, explain that they should return to this same chat after authorization: use Continue if the host offers it, or send “Authorization is complete. Please continue my task.” if the chat has not resumed. Do not promise automatic return or resumption. An unauthenticated server can return 401 and leave the session with no tools; reinstalling does not fix that. Missing tools alone do not establish an authentication failure.
+2. **Registered but signed out:** offer to run `codex mcp login chatcut` (or re-authorize in Codex's connector settings), and tell the user to come back to this same chat afterwards: Continue if the host offers it, otherwise send "Authorization is complete. Please continue my task." Afterwards, recheck tool discovery here and call `list_projects` with `{}` once; a successful read, even an empty list, means this chat works, so continue the task. If tools are still absent, use one refresh/reconnect action and recheck; otherwise report that this chat has no usable tools, with one next step.
 
-After authorization, recheck this chat's current tool discovery, including tool search when available, and call `list_projects` with `{}` once if callable. A successful read, including an empty list, confirms this chat is usable now: continue the original task here without asking the user to start over. A callback page or CLI login success alone does not verify this chat. If tools remain absent, use one supported refresh/reconnect action for the existing connection if available, then recheck here. Otherwise preserve the original error and report that this chat has not loaded usable tools, with one concrete next action supported by this host. Do not substitute a separate app-server or a new chat for original-chat continuation, or repeat OAuth based only on an earlier empty manifest.
-
-Keep connection feedback specific: state the completed step, the unverified step, and a single next action. If the host explicitly reports startup in progress, wait at most ten seconds once before fresh discovery; do not keep polling. A cancelled sign-in is incomplete authorization, not a broken installation. Preserve the original message and cause of a real error, including an expired authorization, and identify the failing step. A reconnect does not by itself require another login.
-
-Keep MCP, browser sign-in, and ChatCut Desktop's own login callback separate. Check browser authentication only when the task needs the editor; otherwise leave its state unverified. A browser login page alone does not invalidate a working MCP read.
-
-Explain whether registration, authentication, or connection failed and provide the matching concrete step, rather than only saying ChatCut is unavailable or asking the user to reconnect. Directly registering the Hosted MCP server above is allowed; do not install plugins or bootstrap unrelated local MCP surfaces or Desktop integrations from this skill.
-
-In no-source validation, do not inspect ChatCut source code to learn parameters or hidden behavior. Use the MCP schema, HTTP tool manifest, these skills, and project/editor state.
+When something fails, keep the original error and identify the failing step (registration, sign-in or connection), then give one next step; a first sign-in prompt or a cancelled sign-in is not a broken install. MCP sign-in, browser sign-in and ChatCut Desktop's login are separate: check the browser only when the task needs the editor.
 
 ## Before editing: read the ChatCut editing guide
 

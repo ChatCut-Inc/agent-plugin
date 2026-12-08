@@ -20,33 +20,21 @@ The rest of this Skill applies to existing Web projects or when the user explici
 
 ## Purpose
 
-Use this as the base operating context whenever Claude Code works with a ChatCut project through the ChatCut plugin.
-
-Surface scope of the sections below: they cover the hosted ChatCut plugin (`plugin:chatcut:chatcut`) only. When the conversation uses ChatCut Desktop (`chatcut_desktop*` servers), follow the desktop server's own instructions and skip this skill unless the user explicitly chooses the plugin/web surface — desktop media is registered locally (no uploads) and delivery happens in the ChatCut Desktop window, not a browser.
-
-Host scope: this is the Claude Code edition. In Codex, use the `chatcut-plugin-basics` skill instead of this one.
-
-This skill covers choosing and connecting ChatCut. The editing rules, project onboarding, editor handoff and connector boundaries come from the ChatCut editing guide (last section). Neither provides detailed tool parameters, full task playbooks, or generation prompt recipes; load the matching ChatCut skill and use tool schemas for task-specific workflows.
+This is the Claude Code edition for the hosted ChatCut plugin (`plugin:chatcut:chatcut`, or `chatcut` when registered directly); in Codex use `chatcut-plugin-basics`. When the conversation uses ChatCut Desktop (`chatcut_desktop*` servers), follow that server's instructions and skip this skill unless the user explicitly chooses the hosted Web plugin.
 
 ### MCP setup and authentication
 
-For hosted Web tasks, check the hosted ChatCut MCP registration and authentication first. A missing or unauthenticated hosted server is not evidence that Desktop needs to be installed.
+For hosted Web tasks, use the hosted ChatCut MCP connection; missing or unauthenticated hosted tools are not a reason to install Desktop. Resolve tools by their ChatCut names under the registered server's namespace. If they are available and authenticated, continue without reinstalling or starting a new session. Otherwise check `claude mcp get chatcut` and `claude mcp get plugin:chatcut:chatcut` (or `/mcp`) and use an existing registration rather than adding a duplicate:
 
-ChatCut tools are served through the configured Hosted MCP server: `chatcut` for direct registration or `plugin:chatcut:chatcut` for an existing plugin-provided registration. Resolve tools from your visible tool list by the ChatCut tool name (`read_project`, `edit_item`, ...), using the registered server's namespace. Treat the active MCP manifest as the runtime contract.
-
-If the tools are available and authenticated, continue normal work without reinstalling or starting a new session. Otherwise, check registration with `claude mcp get chatcut` and `claude mcp get plugin:chatcut:chatcut` (or inspect `/mcp` when the CLI is unavailable). If either exists, use that server and do not create a duplicate. Follow the matching path:
-
-If an existing connection, OAuth attempt, or hosted tool request fails, keep the original error and identify the failing step before retrying login or changing settings. An initial sign-in requirement by itself is expected, not a confirmed connection defect.
-
-1. **Server not registered:** Offer to register the Hosted MCP server directly at user scope. Do not install, reinstall, repair, or enable a plugin to obtain the server:
+1. **Not registered:** offer to register it at user scope (do not install or repair a plugin to get it):
 
 ```sh
 claude mcp add-json --scope user chatcut '{"type":"http","url":"https://api.chatcut.io/api/external-mcp/mcp","oauth_resource":"https://api.chatcut.io/api/external-mcp/mcp","headers":{"x-chatcut-mcp-client":"claude_code","x-chatcut-mcp-surface":"embedded-preview"}}'
 ```
 
-Preserve other configuration. If an available ChatCut MCP definition specifies a different URL, OAuth resource, or headers, use those values instead of the example. Never retarget an existing registration or store auth tokens in configuration. Without the CLI, add the same HTTP server and headers at user scope through the host's MCP settings if supported. Have the user approve the user-scoped MCP server if prompted, verify registration with `claude mcp get chatcut`, then complete authentication below.
+If an available ChatCut MCP definition names a different URL, OAuth resource or headers, use those. Never retarget an existing registration or store tokens in configuration. Have the user approve the server if prompted, then verify with `claude mcp get chatcut`.
 
-2. **Server registered but authentication required:** Offer to run Claude Code's `claude mcp login` for the registered server and have the user complete the browser sign-in. It needs a terminal, so start it in the background inside a pseudo-terminal, using the line for this computer (for a direct registration, replace `plugin:chatcut:chatcut` with `chatcut`):
+2. **Registered but signed out:** offer to run `claude mcp login` for it in the background inside a pseudo-terminal (use `chatcut` instead of `plugin:chatcut:chatcut` for a direct registration):
 
 ```text
 # macOS
@@ -59,17 +47,13 @@ script -qfc "claude mcp login plugin:chatcut:chatcut" /tmp/chatcut-login.log > /
 Start-Process cmd -ArgumentList '/c','claude mcp login plugin:chatcut:chatcut > %TEMP%\chatcut-login.log 2>&1'
 ```
 
-Immediately read and poll the log (`$env:TEMP\chatcut-login.log` on Windows). Claude Code opens the ChatCut authorization page; if the browser does not open, open the authorization URL from the log for the user. Sign-in succeeded when the log shows `Authenticated with "plugin:chatcut:chatcut"` (or `"chatcut"`); `Connected` alone does not prove it. Never run concurrent login attempts. If the CLI is unavailable or has no `claude mcp login` (older than 2.1.210), have the user open `/mcp`, select the registered ChatCut server, and choose **Authenticate** instead. An unauthenticated server can return 401 and leave the session with no tools; reinstalling does not fix that. Do not assume every missing-tool case is an auth failure: if authentication succeeds but tools remain absent, start a new session and check the server's reported connection error.
+Read the log right away (`$env:TEMP\chatcut-login.log` on Windows); if the browser does not open, open the authorization URL from the log for the user. Sign-in succeeded when the log shows `Authenticated with "plugin:chatcut:chatcut"` (or `"chatcut"`); `Connected` alone does not prove it. Never run two logins at once. Without `claude mcp login` (older than 2.1.210), have the user open `/mcp`, pick the ChatCut server and choose **Authenticate**. If sign-in succeeds but tools stay absent, start a new session and check the server's reported connection error.
 
-Explain whether registration, authentication, or connection failed and provide the matching concrete step, rather than only saying ChatCut is unavailable or asking the user to reconnect. Directly registering the Hosted MCP server above is allowed; do not install plugins or bootstrap unrelated local MCP surfaces or Desktop integrations from this skill.
+When something fails, keep the original error and identify the failing step (registration, sign-in or connection), then give one next step; a first sign-in prompt is not a broken install.
 
-### Reading the other ChatCut skills
+### Other ChatCut skills
 
-Shared craft skills come from the canonical ChatCut agent tree and use bare ChatCut tool names. Resolve those names through the registered server's MCP namespace and substitute the host mechanics defined in this skill: the login/verify commands above, the Browser pane for the in-app browser, `node` from PATH for helper scripts, and native rendering for structured-input moments. Follow the plugin adapters for `asset-import`, `widget-forms`, `export`, `transcription`, `verification`, and `known-errors`.
-
-Helper scripts: `load_workspace_dependencies` is a Codex-only tool. Run plugin helper scripts with `node` from PATH (Node >= 18) via shell; do not install Node without asking.
-
-In no-source validation, do not inspect ChatCut source code to learn parameters or hidden behavior. Use the MCP schema, HTTP tool manifest, these skills, and project/editor state.
+They use bare ChatCut tool names: call them through the registered server's namespace. Run plugin helper scripts with `node` from PATH (Node 18 or later); do not install Node without asking.
 
 ## Before editing: read the ChatCut editing guide
 
