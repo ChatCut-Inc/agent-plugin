@@ -11,8 +11,6 @@ displayName: "使用 ChatCut"
 ---
 # ChatCut Web — 千问办公
 
-对任何 ChatCut Web 请求，先完整阅读本技能，再调用 ChatCut 工具。后续按任务加载同套件中的正式技能；工具参数以当前连接器实际提供的 schema 为准。
-
 ## 连接与登录
 
 先阅读 [ChatCut 连接器准备](../../references/connector-readiness.md)，按千问当前能力检查市场 ChatCut 连接器并完成必要授权。连接就绪后继续用户原始任务。
