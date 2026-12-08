@@ -1,6 +1,6 @@
 # ChatCut for Doubao Work (豆包工作)
 
-The Doubao Work package is a single Skill, **ChatCut 视频剪辑专家** (`chatcut-video-editor`, version **1.0.7**). It lets Doubao Work edit videos in **ChatCut Desktop** on the user's own computer: talking-head videos, vlogs, explainers and product videos with cuts, captions, transitions, music, motion graphics and generated media, keeping an editable multitrack timeline that can be exported. The Skill is written in Chinese for Doubao Work users.
+The Doubao Work package is a single Skill, **ChatCut 视频剪辑专家** (`chatcut-video-editor`, version **1.0.8**). It lets Doubao Work edit videos in **ChatCut Desktop** on the user's own computer: talking-head videos, vlogs, explainers and product videos with cuts, captions, transitions, music, motion graphics and generated media, keeping an editable multitrack timeline that can be exported. The Skill is written in Chinese for Doubao Work users.
 
 ## Connection
 
@@ -19,7 +19,7 @@ The Doubao Work package is a single Skill, **ChatCut 视频剪辑专家** (`chat
   ```
 
   It needs Node.js 18 or newer and no environment variables. Users do not enter this configuration, and the Skill tells the agent not to ask them to.
-- The Skill works with current Desktop builds, whose connector exposes `get_active_project`, `get_guidelines` and `execute`, and with older builds that expose the editing tools directly.
+- The Skill calls the editing and generation tools exposed directly by `chatcut_desktop` via `tools/list` (starting with `get_active_project`). The retired `get_guidelines` / `execute` wrapper facade is no longer used.
 
 ## Install and connect
 
@@ -42,7 +42,7 @@ The Skill ZIP has the `chatcut-video-editor/` folder at its root:
 
 ```sh
 cd doubao/skills
-zip -r /path/to/chatcut-video-editor-doubao-1.0.7.zip chatcut-video-editor
+zip -r /path/to/chatcut-video-editor-doubao-1.0.8.zip chatcut-video-editor
 ```
 
 Store listing material, build archives and the connector's source are not part of this folder; the connector is published on npm as `chatcut-desktop-mcp`.
