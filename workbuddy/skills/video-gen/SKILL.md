@@ -33,7 +33,7 @@ For remaking or cloning a source video while preserving its motion, camera, and 
 
 Otherwise stay on `seedance2`.
 
-Access note: `seedance2` and `kling` both require ChatCut paid video-generation entitlement (subscription or paid credits). Never present Kling as a free workaround for a Seedance subscription gate; offer free Motion Graphic animation instead when the user asks for a free path.
+Access note: `seedance2` and `kling` (and all other ChatCut-hosted video generation models) require an active paid ChatCut subscription and consume credits; a credit-pack purchase alone does not unlock video generation without a subscription. Never present Kling or another model as a free workaround for a subscription gate. If the user asks for a path without AI video generation, offer code-rendered Motion Graphics (local editing and timeline tools via an external agent do not consume ChatCut credits, while ChatCut's built-in agent consumes credits).
 
 ## Tool Params
 
