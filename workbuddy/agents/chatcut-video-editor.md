@@ -16,6 +16,7 @@ skills:
   - image-gen
   - video-gen
   - video-remake
+  - video-translation
   - voice
   - music
   - shader-gen

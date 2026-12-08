@@ -20,3 +20,8 @@ For long narration, split only at natural semantic boundaries and preserve consi
 ## Sound effects
 
 Search the built-in Sound Effects library with `browse_library` before generating. Use `submit_sound` only when the user needs a custom sound that the library cannot supply, and apply the same credit confirmation rule before submission.
+
+## Spoken-mistake fixes and video sync
+
+- To fix misspoken words, remove backing music, or re-voice a recorded clip while preserving the speaker's voice, read `@references/fix-spoken-mistakes.md` before submitting.
+- To align generated speech or voiceovers tightly with video timing, read `@references/video-sync.md`.

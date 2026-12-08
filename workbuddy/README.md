@@ -2,7 +2,7 @@
 
 The WorkBuddy package is a ChatCut expert agent, shown in WorkBuddy as **ChatCut 视频剪辑师** (ChatCut Video Editor), subtitled 一站式视频创作专家 (all-in-one video creation expert). It works in real, editable ChatCut timelines through the hosted ChatCut MCP server: media import, talking-head cleanup, captions, B-roll, transitions, effects and color, motion graphics, generated video, images, music, sound effects and voiceovers, and export of finished video, audio, subtitles, or Premiere Pro and DaVinci Resolve-compatible project files.
 
-This folder is the expert package listed on WorkBuddy's official experts page, version **1.0.6**.
+This folder is the expert package listed on WorkBuddy's official experts page, version **1.1.0**.
 
 ## Connection
 
@@ -28,11 +28,11 @@ From the package's own instructions:
 agents/chatcut-video-editor.md  Expert instructions (Chinese)
 avatars/chatcut.png             Expert avatar
 bin/                            chatcut-upload-media launchers for macOS/Linux and Windows
-skills/                         13 skills
+skills/                         15 skills
 README_ZH.md                    The package's original Chinese README
 ```
 
-Skills: `asset-import`, `motion-graphics`, `export`, `image-gen`, `known-errors`, `music`, `shader-gen`, `talking-head-guide`, `transcription`, `verification`, `widget-forms`, `video-gen` and `voice`. `asset-import`, `export`, `motion-graphics`, `transcription`, `verification`, `voice` and `widget-forms` are written for WorkBuddy; the others are July 2026 copies of the shared ChatCut skills, some with small WorkBuddy edits.
+Skills: `asset-import`, `motion-graphics`, `export`, `image-gen`, `known-errors`, `music`, `shader-gen`, `talking-head-guide`, `transcription`, `verification`, `widget-forms`, `video-gen`, `video-remake`, `video-translation` and `voice`. `asset-import`, `export`, `motion-graphics`, `transcription`, `verification`, `voice` and `widget-forms` are tailored for WorkBuddy; `video-gen` (including Seedance 2.5, Kling 4.0, MiniMax H3 / H3 Max, Gemini Omni 1.1 and Seedance 2.0), `music`, `video-remake`, `video-translation` and `voice/references` track the latest shared ChatCut skills.
 
 The ZIP has `.codebuddy-plugin/plugin.json` at its root. To rebuild it as submitted, leave out this English README and restore `README_ZH.md` as `README.md`.
 
@@ -47,8 +47,8 @@ The ZIP has `.codebuddy-plugin/plugin.json` at its root. To rebuild it as submit
 
 - Not supported: live screen or camera recording, editing Premiere Pro, DaVinci Resolve or Final Cut Pro projects directly, and publishing or scheduling to social platforms.
 - WorkBuddy's `present_files` request does not prove that the editor appeared; the expert always includes the editor link.
-- There are no multicam, digital human, video translation or product-help skills in this package, unlike the Codex and Claude Code packages.
-- The generation skills describe the models available in July 2026: `video-gen` covers Seedance 2.0 and Kling, and `image-gen` covers `gpt-image-2` and `nano-banana`. Newer models documented in the other host packages are not described here.
+- There are no multicam, digital human or product-help skills in this hosted package, unlike the Codex and Claude Code packages.
+- `image-gen` still describes `gpt-image-2` and `nano-banana`; newer image models are discovered from live tool schemas at runtime.
 - `.mcp.json` does not send an `x-chatcut-plugin-version` header.
 
 ## License

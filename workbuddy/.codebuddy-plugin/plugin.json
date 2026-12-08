@@ -1,6 +1,6 @@
 {
   "name": "chatcut-video-editor",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "description": "An all-in-one ChatCut expert for AI video editing and asset generation, including professional timeline workflows, generated media, and project-file export for Premiere Pro and DaVinci Resolve.",
   "author": {
     "name": "ChatCut",
@@ -21,6 +21,7 @@
     "./skills/widget-forms",
     "./skills/video-gen",
     "./skills/video-remake",
+    "./skills/video-translation",
     "./skills/voice"
   ],
   "homepage": "https://chatcut.io",
