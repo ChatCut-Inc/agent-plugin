@@ -32,7 +32,7 @@ skills/                         15 skills
 README_ZH.md                    The package's original Chinese README
 ```
 
-Skills: `asset-import`, `motion-graphics`, `export`, `image-gen`, `known-errors`, `music`, `shader-gen`, `talking-head-guide`, `transcription`, `verification`, `widget-forms`, `video-gen`, `video-remake`, `video-translation` and `voice`. `asset-import`, `export`, `motion-graphics`, `transcription`, `verification`, `voice` and `widget-forms` are tailored for WorkBuddy; `video-gen` (including Seedance 2.5, Kling 4.0, MiniMax H3 / H3 Max, Gemini Omni 1.1 and Seedance 2.0), `music`, `video-remake`, `video-translation` and `voice/references` track the latest shared ChatCut skills.
+Skills: `asset-import`, `motion-graphics`, `export`, `image-gen`, `known-errors`, `music`, `shader-gen`, `talking-head-guide`, `transcription`, `verification`, `widget-forms`, `video-gen`, `video-remake`, `video-translation` and `voice`. `asset-import`, `export`, `motion-graphics`, `transcription`, `verification`, `video-translation`, `voice` (including `voice/references/fix-spoken-mistakes.md`) and `widget-forms` are tailored for WorkBuddy; `video-gen` (including Seedance 2.5, Kling 4.0, MiniMax H3 / H3 Max, Gemini Omni 1.1 and Seedance 2.0), `music`, `video-remake` and `voice/references/video-sync.md` track the latest shared ChatCut skills.
 
 The ZIP has `.codebuddy-plugin/plugin.json` at its root. To rebuild it as submitted, leave out this English README and restore `README_ZH.md` as `README.md`.
 
