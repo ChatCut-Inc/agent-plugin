@@ -13,7 +13,8 @@ export const MAX_ZIP_BYTES = 200 * 1024 * 1024; // 200 MB Qianwen Open Platform 
 export const MAX_SKILL_LINES = 500;
 export const MAX_DESCRIPTION_CHARS = 1024;
 export const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const MCP_KEY_PATTERN = /^[a-zA-Z0-9_-]+$/;
+// Qianwen console assigns keys like APP_ChatCut_default@@mcp8QL96AUh (and simpler keys in tests).
+export const MCP_KEY_PATTERN = /^[a-zA-Z0-9_-]+(?:@@[a-zA-Z0-9_-]+)?$/;
 
 // Verified canonical hosted ChatCut external MCP tool names
 // (from ChatCut apps/backend/src/external-mcp/{tool-names,tool-filter}.ts,
@@ -68,12 +69,13 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   "web_browser",
   "report_user_friction",
   "isolate_voice",
-  "reference_library",
   // Skill / generation / export tools (hosted subset)
   "read_billing",
   "estimate_generation",
   "export_motion_graphic_prores",
+  "manage_avatar",
   "manage_character",
+  "manage_custom_voice",
   "manage_product",
   "manage_voice",
   "manage_user_files",
@@ -243,7 +245,7 @@ export function parseFrontmatter(markdown) {
   return { data, rawMetaValues, rawYaml, body, headerBlock: match[0] };
 }
 
-export function rewriteChildAllowedTools(markdown, mcpKey) {
+export function rewriteAllowedTools(markdown, mcpKey) {
   if (!mcpKey) return markdown;
   if (!MCP_KEY_PATTERN.test(mcpKey)) {
     throw new Error(`Invalid --mcp-key "${mcpKey}": must match ${MCP_KEY_PATTERN}`);
@@ -295,7 +297,7 @@ export function rewriteChildAllowedTools(markdown, mcpKey) {
   });
 
   if (rewrittenCount === 0) {
-    throw new Error("Expected at least one allowed-tools entry to rewrite in child SKILL.md");
+    throw new Error("Expected at least one allowed-tools entry to rewrite in SKILL.md");
   }
 
   return `${openDelim}${outLines.join("\n")}${closeDelim}${body}`;
@@ -391,150 +393,141 @@ export async function validatePackage(packageDir = DEFAULT_PACKAGE_DIR, options 
     errors.push("Missing regular LICENSE file inside package root");
   }
 
-  // Discover immediate child skill directories
-  const topEntries = (await readdir(resolvedDir)).sort();
-  const childDirs = [];
-  for (const name of topEntries) {
-    if (name.startsWith(".") || JUNK_SEGMENT_RE.test(name)) continue;
-    const full = join(resolvedDir, name);
-    const info = await lstat(full);
-    if (info.isDirectory() && !info.isSymbolicLink()) {
-      childDirs.push(name);
+  // Ensure strictly ONE SKILL.md (at package root): nested SKILL.md files trigger
+  // Qianwen skill/importParse 60s gateway timeouts and are ignored by importConfirm.
+  for (const filePath of allFiles) {
+    const relPosix = relative(resolvedDir, filePath).split(/[\\/]/).join("/");
+    if (relPosix !== "SKILL.md" && basename(filePath) === "SKILL.md") {
+      errors.push(`Disallowed nested SKILL.md "${relPosix}" (use references/<guide>/guide.md instead)`);
     }
   }
-  if (childDirs.length === 0) {
-    errors.push("Router skill package must contain at least one nested child skill directory");
+
+  // Discover scenario guides under references/<guide>/guide.md
+  const refsRoot = join(resolvedDir, "references");
+  const guideDirs = [];
+  const refsInfo = await lstat(refsRoot).catch(() => null);
+  if (!refsInfo || !refsInfo.isDirectory() || refsInfo.isSymbolicLink()) {
+    errors.push("Missing references/ directory containing cloud scenario guides");
+  } else {
+    for (const name of (await readdir(refsRoot)).sort()) {
+      if (name.startsWith(".") || JUNK_SEGMENT_RE.test(name)) continue;
+      const full = join(refsRoot, name);
+      const info = await lstat(full);
+      if (info.isDirectory() && !info.isSymbolicLink()) {
+        guideDirs.push(name);
+      }
+    }
+    if (guideDirs.length === 0) {
+      errors.push("references/ must contain at least one scenario guide directory");
+    }
   }
 
   const stats = {
     rootName,
-    childSkills: [],
+    guides: [],
     totalFiles: allFiles.length,
-    routerLines: 0,
-    maxSkillLines: 0,
+    skillLines: 0,
+    maxGuideLines: 0,
+    toolCount: 0,
   };
 
-  // Validate Router SKILL.md
-  const routerSkillPath = join(resolvedDir, "SKILL.md");
-  if (!regularFileSet.has(routerSkillPath)) {
-    errors.push("Missing Router SKILL.md at package root");
+  // Validate root SKILL.md
+  const rootSkillPath = join(resolvedDir, "SKILL.md");
+  if (!regularFileSet.has(rootSkillPath)) {
+    errors.push("Missing SKILL.md at package root");
   } else {
-    const routerText = await readFile(routerSkillPath, "utf8");
-    const routerLines = routerText.split(/\r?\n/).length;
-    stats.routerLines = routerLines;
-    stats.maxSkillLines = Math.max(stats.maxSkillLines, routerLines);
-    if (routerLines >= MAX_SKILL_LINES) {
-      errors.push(`Router SKILL.md has ${routerLines} lines (must be strictly < ${MAX_SKILL_LINES})`);
+    const skillText = await readFile(rootSkillPath, "utf8");
+    const skillLines = skillText.split(/\r?\n/).length;
+    stats.skillLines = skillLines;
+    if (skillLines >= MAX_SKILL_LINES) {
+      errors.push(`SKILL.md has ${skillLines} lines (must be strictly < ${MAX_SKILL_LINES})`);
     }
     try {
-      const { data, rawMetaValues } = parseFrontmatter(routerText);
+      const { data, rawMetaValues } = parseFrontmatter(skillText);
       if (data.name !== rootName) {
-        errors.push(`Router SKILL.md name "${data.name}" must equal root directory "${rootName}"`);
+        errors.push(`SKILL.md name "${data.name}" must equal root directory "${rootName}"`);
       }
       if (!NAME_PATTERN.test(String(data.name ?? "")) || String(data.name ?? "").length > 64) {
-        errors.push(`Router SKILL.md name "${data.name}" violates kebab-case 1–64 char rule`);
+        errors.push(`SKILL.md name "${data.name}" violates kebab-case 1–64 char rule`);
       }
       if (data.skill_type !== "mcp_interface") {
-        errors.push(`Router SKILL.md skill_type must be "mcp_interface", got "${data.skill_type}"`);
+        errors.push(`SKILL.md skill_type must be "mcp_interface", got "${data.skill_type}"`);
       }
       if (typeof data.domain !== "string" || !data.domain.trim()) {
-        errors.push("Router SKILL.md must define non-empty string domain");
+        errors.push("SKILL.md must define non-empty string domain");
       }
       if (typeof data.scope !== "string" || !data.scope.trim()) {
-        errors.push("Router SKILL.md must define non-empty string scope");
+        errors.push("SKILL.md must define non-empty string scope");
       }
-      validateDescription(data.description, "Router SKILL.md", errors);
+      if (typeof data.trigger !== "string" || !data.trigger.trim()) {
+        errors.push("SKILL.md must define non-empty string trigger");
+      }
+      if (typeof data.not_trigger !== "string" || !data.not_trigger.trim()) {
+        errors.push("SKILL.md must define non-empty string not_trigger");
+      }
+      validateDescription(data.description, "SKILL.md", errors);
 
       // metadata checks
       if (!data.metadata || typeof data.metadata !== "object" || Array.isArray(data.metadata)) {
-        errors.push("Router SKILL.md must define metadata map");
+        errors.push("SKILL.md must define metadata map");
       } else {
         for (const reqKey of ["author", "version", "homepage", "tags"]) {
           if (typeof data.metadata[reqKey] !== "string" || !data.metadata[reqKey].trim()) {
-            errors.push(`Router SKILL.md metadata.${reqKey} must be a non-empty string`);
+            errors.push(`SKILL.md metadata.${reqKey} must be a non-empty string`);
           }
         }
         for (const [k, rawVal] of Object.entries(rawMetaValues)) {
           if (!isYamlStringScalar(rawVal)) {
-            errors.push(`Router SKILL.md metadata.${k} must be a YAML string value, got ${rawVal}`);
+            errors.push(`SKILL.md metadata.${k} must be a YAML string value, got ${rawVal}`);
           }
         }
       }
 
-      // allowed-tools exact 1-to-1 match with child dirs
-      const routerTools = Array.isArray(data["allowed-tools"]) ? data["allowed-tools"] : [];
-      if (routerTools.length === 0) {
-        errors.push("Router SKILL.md allowed-tools must list every nested child skill directory");
-      } else {
-        const seen = new Set();
-        for (const entry of routerTools) {
-          if (seen.has(entry)) errors.push(`Router SKILL.md allowed-tools has duplicate "${entry}"`);
-          seen.add(entry);
-        }
-        const sortedTools = [...routerTools].sort();
-        const sortedDirs = [...childDirs].sort();
-        if (JSON.stringify(sortedTools) !== JSON.stringify(sortedDirs)) {
-          const missing = sortedDirs.filter((d) => !seen.has(d));
-          const extra = sortedTools.filter((t) => !sortedDirs.includes(t));
-          errors.push(
-            `Router SKILL.md allowed-tools mismatch with child directories (missing: [${missing.join(", ")}], extra: [${extra.join(", ")}])`,
-          );
-        }
-      }
-    } catch (err) {
-      errors.push(`Router SKILL.md frontmatter error: ${err.message}`);
-    }
-  }
-
-  // Validate every child skill
-  for (const childDir of childDirs) {
-    if (!NAME_PATTERN.test(childDir) || childDir.length > 64) {
-      errors.push(`Child skill directory "${childDir}" must be 1–64 lowercase kebab-case characters`);
-    }
-    const childSkillPath = join(resolvedDir, childDir, "SKILL.md");
-    if (!regularFileSet.has(childSkillPath)) {
-      errors.push(`Child skill "${childDir}" is missing SKILL.md`);
-      continue;
-    }
-    const text = await readFile(childSkillPath, "utf8");
-    const lines = text.split(/\r?\n/).length;
-    stats.maxSkillLines = Math.max(stats.maxSkillLines, lines);
-    if (lines >= MAX_SKILL_LINES) {
-      errors.push(`${childDir}/SKILL.md has ${lines} lines (must be strictly < ${MAX_SKILL_LINES})`);
-    }
-    let toolCount = 0;
-    try {
-      const { data } = parseFrontmatter(text);
-      if (data.name !== childDir) {
-        errors.push(`${childDir}/SKILL.md name "${data.name}" must equal directory name "${childDir}"`);
-      }
-      if (!NAME_PATTERN.test(String(data.name ?? "")) || String(data.name ?? "").length > 64) {
-        errors.push(`${childDir}/SKILL.md name "${data.name}" violates kebab-case 1–64 char rule`);
-      }
-      if (data.skill_type !== "mcp_interface") {
-        errors.push(`${childDir}/SKILL.md skill_type must be "mcp_interface", got "${data.skill_type}"`);
-      }
-      validateDescription(data.description, `${childDir}/SKILL.md`, errors);
-
+      // allowed-tools must list real verified hosted ChatCut MCP tool names
       const tools = Array.isArray(data["allowed-tools"]) ? data["allowed-tools"] : [];
-      toolCount = tools.length;
+      stats.toolCount = tools.length;
       if (tools.length === 0) {
-        errors.push(`${childDir}/SKILL.md must declare at least one hosted MCP tool in allowed-tools`);
+        errors.push("SKILL.md must declare at least one hosted MCP tool in allowed-tools");
       }
       const seenTools = new Set();
       for (const tool of tools) {
         if (seenTools.has(tool)) {
-          errors.push(`${childDir}/SKILL.md allowed-tools has duplicate "${tool}"`);
+          errors.push(`SKILL.md allowed-tools has duplicate "${tool}"`);
         }
         seenTools.add(tool);
         if (!HOSTED_CHAT_MCP_TOOLS.has(tool)) {
-          errors.push(`${childDir}/SKILL.md references unknown or non-hosted MCP tool "${tool}"`);
+          errors.push(`SKILL.md references unknown or non-hosted MCP tool "${tool}"`);
+        }
+      }
+
+      // Every guide directory must be linked from SKILL.md
+      for (const guide of guideDirs) {
+        if (!skillText.includes(`(references/${guide}/guide.md)`)) {
+          errors.push(`SKILL.md does not route to references/${guide}/guide.md`);
         }
       }
     } catch (err) {
-      errors.push(`${childDir}/SKILL.md frontmatter error: ${err.message}`);
+      errors.push(`SKILL.md frontmatter error: ${err.message}`);
     }
-    stats.childSkills.push({ name: childDir, lines, tools: toolCount });
+  }
+
+  // Validate every scenario guide under references/<guide>/guide.md
+  for (const guideDir of guideDirs) {
+    if (!NAME_PATTERN.test(guideDir) || guideDir.length > 64) {
+      errors.push(`Guide directory "${guideDir}" must be 1–64 lowercase kebab-case characters`);
+    }
+    const guidePath = join(refsRoot, guideDir, "guide.md");
+    if (!regularFileSet.has(guidePath)) {
+      errors.push(`Guide "${guideDir}" is missing references/${guideDir}/guide.md`);
+      continue;
+    }
+    const text = await readFile(guidePath, "utf8");
+    const lines = text.split(/\r?\n/).length;
+    stats.maxGuideLines = Math.max(stats.maxGuideLines, lines);
+    if (lines >= MAX_SKILL_LINES) {
+      errors.push(`references/${guideDir}/guide.md has ${lines} lines (must be strictly < ${MAX_SKILL_LINES})`);
+    }
+    stats.guides.push({ name: guideDir, lines });
   }
 
   // Validate relative references and forbidden content across ALL files
@@ -574,7 +567,7 @@ export async function validatePackage(packageDir = DEFAULT_PACKAGE_DIR, options 
     ok: errors.length === 0,
     errors,
     files: allFiles,
-    childDirs,
+    guideDirs,
     stats,
   };
 }
@@ -693,19 +686,16 @@ export async function buildZip({
 
   const resolvedDir = resolve(packageDir);
   const rootName = basename(resolvedDir);
-  const childSkillSet = new Set(validation.childDirs);
   const zipEntries = [];
 
   for (const filePath of validation.files) {
     const relPosix = relative(resolvedDir, filePath).split(/[\\/]/).join("/");
     const zipEntryName = posix.join(rootName, relPosix);
-    const segments = relPosix.split("/");
-    const isChildSkillMd =
-      segments.length === 2 && childSkillSet.has(segments[0]) && segments[1] === "SKILL.md";
+    const isRootSkillMd = relPosix === "SKILL.md";
 
     let data = await readFile(filePath);
-    if (isChildSkillMd && mcpKey) {
-      const rewritten = rewriteChildAllowedTools(data.toString("utf8"), mcpKey);
+    if (isRootSkillMd && mcpKey) {
+      const rewritten = rewriteAllowedTools(data.toString("utf8"), mcpKey);
       // Verify rewritten frontmatter parses cleanly and every tool is properly prefixed.
       const parsed = parseFrontmatter(rewritten);
       const tools = parsed.data["allowed-tools"] ?? [];
@@ -784,9 +774,9 @@ function parseCliArgs(argv) {
           "Usage: node qwen-assistant/scripts/build-zip.mjs [options]",
           "",
           "Options:",
-          "  --mcp-key <key>      Prefix child skill allowed-tools with <key>.<tool>",
+          "  --mcp-key <key>      Prefix SKILL.md allowed-tools with <key>.<tool> (supports @@ keys)",
           "  --out <path>         Output ZIP path (default: qwen-assistant/dist/chatcut-video-editor.zip)",
-          "  --package-dir <dir>  Override source Router Skill directory",
+          "  --package-dir <dir>  Override source Skill directory",
           "  --validate-only      Run Qianwen Open Platform spec checks without writing a ZIP",
         ].join("\n"),
       );

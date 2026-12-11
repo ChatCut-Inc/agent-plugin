@@ -13,6 +13,7 @@ import {
   MAX_DESCRIPTION_CHARS,
   MAX_SKILL_LINES,
   MAX_ZIP_BYTES,
+  MCP_KEY_PATTERN,
   NAME_PATTERN,
   parseFrontmatter,
   validatePackage,
@@ -23,9 +24,10 @@ const execFileAsync = promisify(execFile);
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const qwenAssistantRoot = join(repoRoot, "qwen-assistant");
 const packageRoot = join(qwenAssistantRoot, "chatcut-video-editor");
+const refsRoot = join(packageRoot, "references");
 const buildScript = join(qwenAssistantRoot, "scripts/build-zip.mjs");
 
-const EXPECTED_CHILD_SKILLS = [
+const EXPECTED_GUIDES = [
   "app-promo-guide",
   "asset-import",
   "chatcut-plugin-basics",
@@ -58,7 +60,7 @@ async function walkEntries(dir) {
   return results;
 }
 
-test("qwen-assistant package contains only regular files, zero symlinks, and exact 17 cloud skills", async () => {
+test("qwen-assistant package contains only regular files, zero symlinks, single root SKILL.md, and exact 17 cloud guides", async () => {
   const allEntries = await walkEntries(qwenAssistantRoot);
   for (const { path, info } of allEntries) {
     assert.equal(info.isSymbolicLink(), false, `${relative(repoRoot, path)} must not be a symlink`);
@@ -70,102 +72,94 @@ test("qwen-assistant package contains only regular files, zero symlinks, and exa
   assert.ok(rootLicense.equals(await readFile(join(qwenAssistantRoot, "LICENSE"))));
   assert.ok(rootLicense.equals(await readFile(join(packageRoot, "LICENSE"))));
 
-  // Immediate child directories under chatcut-video-editor match exact 17 cloud skills
-  const childDirs = [];
-  for (const name of (await readdir(packageRoot)).sort()) {
-    const info = await lstat(join(packageRoot, name));
-    if (info.isDirectory()) childDirs.push(name);
+  // Exactly one SKILL.md in packageRoot (prevents Qianwen skill/importParse 504 timeout)
+  const pkgEntries = await walkEntries(packageRoot);
+  const skillMdFiles = pkgEntries
+    .filter(({ path, info }) => info.isFile() && path.endsWith("/SKILL.md"))
+    .map(({ path }) => relative(packageRoot, path));
+  assert.deepEqual(skillMdFiles, ["SKILL.md"]);
+
+  // Scenario guide directories under references/ match exact 17 cloud guides
+  const guideDirs = [];
+  for (const name of (await readdir(refsRoot)).sort()) {
+    const info = await lstat(join(refsRoot, name));
+    if (info.isDirectory()) guideDirs.push(name);
   }
-  assert.deepEqual(childDirs, EXPECTED_CHILD_SKILLS);
+  assert.deepEqual(guideDirs, EXPECTED_GUIDES);
 
   // Validator passes cleanly on source tree
   const result = await validatePackage(packageRoot);
   assert.equal(result.ok, true, `Unexpected validation errors:\n${result.errors.join("\n")}`);
-  assert.equal(result.childDirs.length, 17);
+  assert.equal(result.guideDirs.length, 17);
 });
 
-test("router SKILL.md satisfies Qianwen Open Platform frontmatter, line limit, and routing rules", async () => {
-  const routerText = await readFile(join(packageRoot, "SKILL.md"), "utf8");
-  const lines = routerText.split(/\r?\n/).length;
-  assert.ok(lines < MAX_SKILL_LINES, `Router SKILL.md has ${lines} lines (must be < ${MAX_SKILL_LINES})`);
+test("root SKILL.md satisfies Qianwen Open Platform frontmatter, trigger/not_trigger, live MCP tools, and guide routing", async () => {
+  const skillText = await readFile(join(packageRoot, "SKILL.md"), "utf8");
+  const lines = skillText.split(/\r?\n/).length;
+  assert.ok(lines < MAX_SKILL_LINES, `SKILL.md has ${lines} lines (must be < ${MAX_SKILL_LINES})`);
 
-  const { data } = parseFrontmatter(routerText);
+  const { data } = parseFrontmatter(skillText);
   assert.equal(data.name, "chatcut-video-editor");
   assert.match(data.name, NAME_PATTERN);
   assert.equal(data.skill_type, "mcp_interface");
   assert.equal(data.domain, "工具");
   assert.ok(typeof data.scope === "string" && data.scope.length > 10);
+  assert.ok(typeof data.trigger === "string" && data.trigger.length > 10);
+  assert.ok(typeof data.not_trigger === "string" && data.not_trigger.length > 10);
   assert.ok(
     typeof data.description === "string" &&
       data.description.length >= 1 &&
       data.description.length <= MAX_DESCRIPTION_CHARS,
   );
-  assert.match(data.description, /TRIGGER:/);
-  assert.match(data.description, /SKIP:/);
   assert.doesNotMatch(data.description, /https?:\/\/|\.mjs|scripts\/|\/api\//);
 
-  assert.deepEqual([...data["allowed-tools"]].sort(), EXPECTED_CHILD_SKILLS);
+  const tools = data["allowed-tools"];
+  assert.ok(Array.isArray(tools) && tools.length >= 60, "SKILL.md must declare hosted MCP tools");
+  assert.equal(new Set(tools).size, tools.length, "SKILL.md allowed-tools has duplicates");
+  for (const tool of tools) {
+    assert.ok(HOSTED_CHAT_MCP_TOOLS.has(tool), `SKILL.md lists non-hosted or unknown MCP tool: ${tool}`);
+  }
+
   assert.equal(typeof data.metadata.author, "string");
   assert.equal(typeof data.metadata.version, "string");
   assert.equal(typeof data.metadata.homepage, "string");
   assert.equal(typeof data.metadata.tags, "string");
 
-  // Every child skill is routed in the router body with a valid relative link
-  for (const skill of EXPECTED_CHILD_SKILLS) {
+  // Every scenario guide is routed in SKILL.md with a valid relative link
+  for (const guide of EXPECTED_GUIDES) {
     assert.match(
-      routerText,
-      new RegExp(`\\(${skill}/SKILL\\.md\\)`),
-      `Router SKILL.md must route to ${skill}/SKILL.md`,
+      skillText,
+      new RegExp(`\\(references/${guide}/guide\\.md\\)`),
+      `SKILL.md must route to references/${guide}/guide.md`,
     );
   }
 });
 
-test("all 17 child skills satisfy naming, line limits, live hosted MCP tool names, and cloud-only rules", async () => {
-  for (const skill of EXPECTED_CHILD_SKILLS) {
-    assert.match(skill, NAME_PATTERN);
-    assert.ok(skill.length <= 64);
+test("all 17 cloud scenario guides satisfy line limits, cloud invariants, and zero forbidden strings", async () => {
+  for (const guide of EXPECTED_GUIDES) {
+    assert.match(guide, NAME_PATTERN);
+    assert.ok(guide.length <= 64);
 
-    const skillPath = join(packageRoot, skill, "SKILL.md");
-    const text = await readFile(skillPath, "utf8");
+    const guidePath = join(refsRoot, guide, "guide.md");
+    const text = await readFile(guidePath, "utf8");
     const lines = text.split(/\r?\n/).length;
-    assert.ok(lines < MAX_SKILL_LINES, `${skill}/SKILL.md has ${lines} lines (must be < ${MAX_SKILL_LINES})`);
-
-    const { data } = parseFrontmatter(text);
-    assert.equal(data.name, skill, `${skill}/SKILL.md name must equal directory name`);
-    assert.equal(data.skill_type, "mcp_interface");
-    assert.ok(
-      typeof data.description === "string" &&
-        data.description.length >= 1 &&
-        data.description.length <= MAX_DESCRIPTION_CHARS,
-      `${skill}/SKILL.md description must be 1–1024 chars`,
-    );
-    assert.doesNotMatch(data.description, /https?:\/\/|\.mjs|scripts\/|\/api\//);
-
-    const tools = data["allowed-tools"];
-    assert.ok(Array.isArray(tools) && tools.length > 0, `${skill}/SKILL.md must list hosted MCP tools`);
-    assert.equal(new Set(tools).size, tools.length, `${skill}/SKILL.md allowed-tools has duplicates`);
-    for (const tool of tools) {
-      assert.ok(
-        HOSTED_CHAT_MCP_TOOLS.has(tool),
-        `${skill}/SKILL.md lists non-hosted or unknown MCP tool: ${tool}`,
-      );
-    }
+    assert.ok(lines < MAX_SKILL_LINES, `references/${guide}/guide.md has ${lines} lines (must be < ${MAX_SKILL_LINES})`);
   }
 
   // Cloud-specific behavior invariants
-  const assetImport = await readFile(join(packageRoot, "asset-import/SKILL.md"), "utf8");
+  const assetImport = await readFile(join(refsRoot, "asset-import/guide.md"), "utf8");
   assert.match(assetImport, /browse_assets/);
   assert.match(assetImport, /import_media/);
   assert.match(assetImport, /create_session/);
   assert.match(assetImport, /userUploadFallback\.url/);
   assert.match(assetImport, /editorUrl/);
 
-  const exportSkill = await readFile(join(packageRoot, "export/SKILL.md"), "utf8");
-  assert.match(exportSkill, /submit_export/);
-  assert.match(exportSkill, /track_export/);
-  assert.match(exportSkill, /downloadUrl/);
+  const exportGuide = await readFile(join(refsRoot, "export/guide.md"), "utf8");
+  assert.match(exportGuide, /submit_export/);
+  assert.match(exportGuide, /track_export/);
+  assert.match(exportGuide, /downloadUrl/);
 
-  const videoTranslation = await readFile(join(packageRoot, "video-translation/SKILL.md"), "utf8");
+  const videoTranslation = await readFile(join(refsRoot, "video-translation/guide.md"), "utf8");
   assert.match(videoTranslation, /`video_translation`/);
   assert.match(videoTranslation, /action: "list_languages"/);
   assert.match(videoTranslation, /action: "prepare"/);
@@ -175,14 +169,14 @@ test("all 17 child skills satisfy naming, line limits, live hosted MCP tool name
   assert.match(videoTranslation, /audioOnly: true/);
   assert.match(videoTranslation, /expectedRevision/);
 
-  // Voice skill splits deep reference docs cleanly into real files
+  // Voice guide splits deep reference docs cleanly into real files
   for (const ref of [
     "voice/references/delivery-and-params.md",
     "voice/references/fix-spoken-mistakes.md",
     "voice/references/video-sync.md",
     "voice/references/voice-cloning.md",
   ]) {
-    const info = await lstat(join(packageRoot, ref));
+    const info = await lstat(join(refsRoot, ref));
     assert.equal(info.isFile(), true, `${ref} must exist as regular file`);
     assert.equal(info.isSymbolicLink(), false, `${ref} must not be a symlink`);
   }
@@ -198,8 +192,11 @@ test("all 17 child skills satisfy naming, line limits, live hosted MCP tool name
   }
 });
 
-test("build-zip.mjs builds deterministic ZIP, rewrites child allowed-tools with --mcp-key, and preserves router allowed-tools", async () => {
+test("build-zip.mjs builds deterministic ZIP and rewrites root SKILL.md allowed-tools with live @@ --mcp-key", async () => {
   const workDir = await mkdtemp(join(tmpdir(), "qianwen-zip-test-"));
+  const testMcpKey = "APP_ChatCut_default@@mcp8QL96AUh";
+  assert.match(testMcpKey, MCP_KEY_PATTERN);
+
   try {
     const zip1 = join(workDir, "out1.zip");
     const zip2 = join(workDir, "out2.zip");
@@ -208,20 +205,20 @@ test("build-zip.mjs builds deterministic ZIP, rewrites child allowed-tools with 
     const { stdout: out1 } = await execFileAsync(process.execPath, [
       buildScript,
       "--mcp-key",
-      "demo_mcp",
+      testMcpKey,
       "--out",
       zip1,
     ]);
     const meta1 = JSON.parse(out1);
     assert.equal(meta1.ok, true);
-    assert.equal(meta1.mcpKey, "demo_mcp");
+    assert.equal(meta1.mcpKey, testMcpKey);
     assert.ok(meta1.bytes > 0 && meta1.bytes <= MAX_ZIP_BYTES);
 
     // Deterministic second build produces identical SHA-256 and bytes
     const { stdout: out2 } = await execFileAsync(process.execPath, [
       buildScript,
       "--mcp-key",
-      "demo_mcp",
+      testMcpKey,
       "--out",
       zip2,
     ]);
@@ -233,78 +230,64 @@ test("build-zip.mjs builds deterministic ZIP, rewrites child allowed-tools with 
     const { stdout: testOut } = await execFileAsync("unzip", ["-t", zip1]);
     assert.match(testOut, /No errors detected in compressed data/);
 
-    // Verify ZIP entries via unzip -l
+    // Verify ZIP entries via unzip -l: single SKILL.md + 17 guides under references/
     const { stdout: listOut } = await execFileAsync("unzip", ["-l", zip1]);
     assert.match(listOut, /chatcut-video-editor\/SKILL\.md/);
     assert.match(listOut, /chatcut-video-editor\/LICENSE/);
-    for (const skill of EXPECTED_CHILD_SKILLS) {
+    for (const guide of EXPECTED_GUIDES) {
       assert.match(
         listOut,
-        new RegExp(`chatcut-video-editor/${skill}/SKILL\\.md`),
-        `ZIP missing ${skill}/SKILL.md`,
+        new RegExp(`chatcut-video-editor/references/${guide}/guide\\.md`),
+        `ZIP missing references/${guide}/guide.md`,
       );
     }
 
-    // Router SKILL.md inside ZIP preserves bare child skill directory names
-    const { stdout: zipRouterMd } = await execFileAsync("unzip", [
+    // Source SKILL.md in git remains unprefixed
+    const sourceText = await readFile(join(packageRoot, "SKILL.md"), "utf8");
+    const sourceTools = parseFrontmatter(sourceText).data["allowed-tools"];
+    assert.ok(sourceTools.every((t) => !t.includes(".")));
+
+    // Packaged SKILL.md prefixes every allowed-tools entry with <mcpKey>.<tool>
+    const { stdout: zipSkillMd } = await execFileAsync("unzip", [
       "-p",
       zip1,
       "chatcut-video-editor/SKILL.md",
     ]);
-    const routerFm = parseFrontmatter(zipRouterMd);
-    assert.deepEqual([...routerFm.data["allowed-tools"]].sort(), EXPECTED_CHILD_SKILLS);
-    assert.doesNotMatch(zipRouterMd, /demo_mcp\./);
-
-    // Every child SKILL.md inside ZIP prefixes allowed-tools with demo_mcp.<tool>
-    for (const skill of EXPECTED_CHILD_SKILLS) {
-      const sourceText = await readFile(join(packageRoot, skill, "SKILL.md"), "utf8");
-      const sourceTools = parseFrontmatter(sourceText).data["allowed-tools"];
-
-      // Source file in git must remain unprefixed
-      for (const tool of sourceTools) {
-        assert.equal(tool.startsWith("demo_mcp."), false, `Source ${skill}/SKILL.md was mutated`);
-      }
-
-      const { stdout: zipChildMd } = await execFileAsync("unzip", [
-        "-p",
-        zip1,
-        `chatcut-video-editor/${skill}/SKILL.md`,
-      ]);
-      const zipTools = parseFrontmatter(zipChildMd).data["allowed-tools"];
-      assert.deepEqual(
-        zipTools,
-        sourceTools.map((t) => `demo_mcp.${t}`),
-        `${skill}/SKILL.md allowed-tools were not rewritten cleanly with demo_mcp.`,
-      );
-    }
+    const zipTools = parseFrontmatter(zipSkillMd).data["allowed-tools"];
+    assert.deepEqual(
+      zipTools,
+      sourceTools.map((t) => `${testMcpKey}.${t}`),
+    );
 
     // Build without --mcp-key keeps bare hosted MCP tool names
     await execFileAsync(process.execPath, [buildScript, "--out", bareZip]);
-    const { stdout: bareChildMd } = await execFileAsync("unzip", [
+    const { stdout: bareSkillMd } = await execFileAsync("unzip", [
       "-p",
       bareZip,
-      "chatcut-video-editor/export/SKILL.md",
+      "chatcut-video-editor/SKILL.md",
     ]);
-    const bareTools = parseFrontmatter(bareChildMd).data["allowed-tools"];
+    const bareTools = parseFrontmatter(bareSkillMd).data["allowed-tools"];
+    assert.ok(bareTools.includes("list_projects"));
     assert.ok(bareTools.includes("submit_export"));
-    assert.ok(bareTools.includes("track_export"));
     assert.ok(bareTools.every((t) => !t.includes(".")));
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }
 });
 
-test("validator rejects spec violations (Chinese name, >=500 lines, unknown MCP tool, symlink, forbidden strings, broken link)", async () => {
+test("validator rejects spec violations (nested SKILL.md, Chinese name, >=500 lines, unknown MCP tool, symlink, forbidden strings, broken link)", async () => {
   const workDir = await mkdtemp(join(tmpdir(), "qianwen-validate-neg-"));
   try {
     const badPkg = join(workDir, "chatcut-video-editor");
     await cp(packageRoot, badPkg, { recursive: true });
 
-    // 1. Corrupt export/SKILL.md with Chinese name, unknown MCP tool, broken link, forbidden string, and >500 lines
-    const brokenExport = [
+    // 1. Corrupt root SKILL.md with Chinese name, unknown MCP tool, broken link, forbidden string, and >500 lines
+    const brokenRoot = [
       "---",
-      'name: "导出视频"',
+      'name: "剪辑视频"',
       "skill_type: mcp_interface",
+      'domain: "工具"',
+      'scope: "test"',
       'description: "Bad https://example.com/api/test"',
       "allowed-tools:",
       "  - fake_nonexistent_tool",
@@ -312,18 +295,24 @@ test("validator rejects spec violations (Chinese name, >=500 lines, unknown MCP 
       "See [missing](references/does-not-exist.md) and 千问办公 qw_query upload-media.mjs editor-boot-token.",
       ...Array.from({ length: 505 }, (_, i) => `line ${i}`),
     ].join("\n");
-    await writeFile(join(badPkg, "export/SKILL.md"), brokenExport, "utf8");
+    await writeFile(join(badPkg, "SKILL.md"), brokenRoot, "utf8");
 
-    // 2. Inject a symlink inside the package
-    await symlink(join(badPkg, "LICENSE"), join(badPkg, "export/linked-license"));
+    // 2. Inject a disallowed nested SKILL.md
+    await writeFile(join(badPkg, "references/export/SKILL.md"), "# nested\n", "utf8");
+
+    // 3. Inject a symlink inside the package
+    await symlink(join(badPkg, "LICENSE"), join(badPkg, "references/export/linked-license"));
 
     const res = await validatePackage(badPkg);
     assert.equal(res.ok, false);
     const joined = res.errors.join("\n");
-    assert.match(joined, /must equal directory name/);
+    assert.match(joined, /Disallowed nested SKILL\.md/);
+    assert.match(joined, /must equal root directory/);
     assert.match(joined, /violates kebab-case/);
     assert.match(joined, /must be strictly < 500/);
     assert.match(joined, /must not contain URLs/);
+    assert.match(joined, /must define non-empty string trigger/);
+    assert.match(joined, /must define non-empty string not_trigger/);
     assert.match(joined, /unknown or non-hosted MCP tool "fake_nonexistent_tool"/);
     assert.match(joined, /broken relative reference "references\/does-not-exist\.md"/);
     assert.match(joined, /Symlink is forbidden/);
