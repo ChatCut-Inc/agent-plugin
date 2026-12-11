@@ -5,7 +5,7 @@
       "headers": {
         "x-chatcut-mcp-client": "antigravity",
         "x-chatcut-mcp-surface": "embedded-preview",
-        "x-chatcut-plugin-version": "1.0.1",
+        "x-chatcut-plugin-version": "1.0.2",
         "x-chatcut-install-source": "antigravity_marketplace"
       },
       "timeoutSeconds": 600
