@@ -6,12 +6,24 @@ import { fileURLToPath } from "node:url";
 import { deflateRawSync, crc32 as zlibCrc32 } from "node:zlib";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_PACKAGE_DIR = resolve(SCRIPT_DIR, "../chatcut-video-editor");
-export const DEFAULT_OUT_PATH = resolve(SCRIPT_DIR, "../dist/chatcut-video-editor.zip");
+export const QWEN_ASSISTANT_DIR = resolve(SCRIPT_DIR, "..");
+export const DEFAULT_PACKAGE_DIR = resolve(QWEN_ASSISTANT_DIR, "chatcut-video-editor");
+export const DEFAULT_OUT_DIR = resolve(QWEN_ASSISTANT_DIR, "dist");
+export const DEFAULT_OUT_PATH = resolve(DEFAULT_OUT_DIR, "chatcut-video-editor.zip");
+export const SKILL_SLUGS = [
+  "chatcut-video-editor",
+  "chatcut-talking-head-captions",
+  "chatcut-motion-graphics-effects",
+  "chatcut-ai-video-remake",
+  "chatcut-audio-dubbing",
+];
 
 export const MAX_ZIP_BYTES = 200 * 1024 * 1024; // 200 MB Qianwen Open Platform limit
 export const MAX_SKILL_LINES = 500;
 export const MAX_DESCRIPTION_CHARS = 1024;
+// Keep each Skill focused so Qianwen's auto-generated assets/tool_schema.json
+// never overflows the model context window during read_file("<slug>/SKILL.md").
+export const MAX_TOOLS_PER_SKILL = 35;
 export const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Qianwen console assigns keys like APP_ChatCut_default@@mcp8QL96AUh (and simpler keys in tests).
 export const MCP_KEY_PATTERN = /^[a-zA-Z0-9_-]+(?:@@[a-zA-Z0-9_-]+)?$/;
@@ -303,6 +315,38 @@ export function rewriteAllowedTools(markdown, mcpKey) {
   return `${openDelim}${outLines.join("\n")}${closeDelim}${body}`;
 }
 
+const HOSTED_TOOL_ALTERNATION = [...HOSTED_CHAT_MCP_TOOLS]
+  .sort((a, b) => b.length - a.length)
+  .join("|");
+const BACKTICK_TOOL_RE = new RegExp(`(\`)(${HOSTED_TOOL_ALTERNATION})(?=\`|\\(|\\s)`, "g");
+
+// Rewrite backticked hosted MCP tool references inside packaged Markdown files
+// (`list_projects`, `estimate_generation(...)`, `manage_voice action="list"`) to
+// `<mcpKey>.<tool>` so Qianwen's generic tool dispatcher always receives the full
+// registered tool name from assets/tool_schema.json (while leaving quoted argument
+// values like `{ tool: "submit_video_remake" }` untouched).
+export function rewriteMarkdownToolRefs(markdown, mcpKey, { isRootSkillMd = false } = {}) {
+  if (!mcpKey) return markdown;
+  if (!MCP_KEY_PATTERN.test(mcpKey)) {
+    throw new Error(`Invalid --mcp-key "${mcpKey}": must match ${MCP_KEY_PATTERN}`);
+  }
+  let frontmatter = "";
+  let body = markdown;
+  if (isRootSkillMd) {
+    const fm = markdown.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
+    if (fm) {
+      frontmatter = fm[0];
+      body = markdown.slice(fm[0].length);
+    }
+  }
+  let rewrittenBody = body.replace(BACKTICK_TOOL_RE, `$1${mcpKey}.$2`);
+  if (isRootSkillMd) {
+    const prefixRule = `> **工具调用前缀约束**：调用任何 ChatCut MCP 工具时，\`tool_name\` 必须始终使用完整前缀名（\`${mcpKey}.<tool_name>\`，例如 \`${mcpKey}.list_projects\`），严禁省略 \`${mcpKey}.\` 前缀。\n\n`;
+    rewrittenBody = rewrittenBody.replace(/(^# [^\r\n]+\r?\n\r?\n)/m, `$1${prefixRule}`);
+  }
+  return `${frontmatter}${rewrittenBody}`;
+}
+
 function stripFencedCodeBlocks(markdown) {
   return markdown.replace(/```[\s\S]*?```/g, "");
 }
@@ -488,6 +532,11 @@ export async function validatePackage(packageDir = DEFAULT_PACKAGE_DIR, options 
       stats.toolCount = tools.length;
       if (tools.length === 0) {
         errors.push("SKILL.md must declare at least one hosted MCP tool in allowed-tools");
+      }
+      if (tools.length > MAX_TOOLS_PER_SKILL) {
+        errors.push(
+          `SKILL.md declares ${tools.length} allowed-tools (max ${MAX_TOOLS_PER_SKILL} per Skill to prevent Qianwen tool_schema.json context overflow)`,
+        );
       }
       const seenTools = new Set();
       for (const tool of tools) {
@@ -695,7 +744,8 @@ export async function buildZip({
 
     let data = await readFile(filePath);
     if (isRootSkillMd && mcpKey) {
-      const rewritten = rewriteAllowedTools(data.toString("utf8"), mcpKey);
+      const withFrontmatter = rewriteAllowedTools(data.toString("utf8"), mcpKey);
+      const rewritten = rewriteMarkdownToolRefs(withFrontmatter, mcpKey, { isRootSkillMd: true });
       // Verify rewritten frontmatter parses cleanly and every tool is properly prefixed.
       const parsed = parseFrontmatter(rewritten);
       const tools = parsed.data["allowed-tools"] ?? [];
@@ -704,6 +754,9 @@ export async function buildZip({
           throw new Error(`Post-rewrite check failed in ${relPosix}: "${t}" missing prefix "${mcpKey}."`);
         }
       }
+      data = Buffer.from(rewritten, "utf8");
+    } else if (mcpKey && relPosix.endsWith(".md")) {
+      const rewritten = rewriteMarkdownToolRefs(data.toString("utf8"), mcpKey, { isRootSkillMd: false });
       data = Buffer.from(rewritten, "utf8");
     }
 
@@ -740,17 +793,49 @@ export async function buildZip({
   };
 }
 
+export async function buildAllZips({
+  skills = SKILL_SLUGS,
+  outDir = DEFAULT_OUT_DIR,
+  mcpKey = "",
+  validateOnly = false,
+} = {}) {
+  const results = [];
+  for (const slug of skills) {
+    const packageDir = resolve(QWEN_ASSISTANT_DIR, slug);
+    const outPath = resolve(outDir, `${slug}.zip`);
+    results.push(await buildZip({ packageDir, outPath, mcpKey, validateOnly }));
+  }
+  return {
+    ok: true,
+    validateOnly,
+    mcpKey: mcpKey || null,
+    skillCount: results.length,
+    skills: results,
+  };
+}
+
 function parseCliArgs(argv) {
   const args = {
-    packageDir: DEFAULT_PACKAGE_DIR,
-    outPath: DEFAULT_OUT_PATH,
+    all: false,
+    skill: "",
+    packageDir: "",
+    outPath: "",
+    outDir: DEFAULT_OUT_DIR,
     mcpKey: "",
     validateOnly: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
-    if (token === "--mcp-key") {
+    if (token === "--all") {
+      args.all = true;
+    } else if (token === "--skill") {
+      const val = argv[++i];
+      if (!val) throw new Error("--skill requires a value");
+      args.skill = val;
+    } else if (token.startsWith("--skill=")) {
+      args.skill = token.slice("--skill=".length);
+    } else if (token === "--mcp-key") {
       const val = argv[++i];
       if (!val) throw new Error("--mcp-key requires a value");
       args.mcpKey = val;
@@ -762,6 +847,12 @@ function parseCliArgs(argv) {
       args.outPath = val;
     } else if (token.startsWith("--out=")) {
       args.outPath = token.slice("--out=".length);
+    } else if (token === "--out-dir") {
+      const val = argv[++i];
+      if (!val) throw new Error("--out-dir requires a path");
+      args.outDir = val;
+    } else if (token.startsWith("--out-dir=")) {
+      args.outDir = token.slice("--out-dir=".length);
     } else if (token === "--package-dir") {
       const val = argv[++i];
       if (!val) throw new Error("--package-dir requires a path");
@@ -774,8 +865,11 @@ function parseCliArgs(argv) {
           "Usage: node qwen-assistant/scripts/build-zip.mjs [options]",
           "",
           "Options:",
+          "  --all                Validate/build all 5 ChatCut Connector Skills into --out-dir",
+          "  --skill <slug>       Build one named Skill (chatcut-video-editor, etc.)",
           "  --mcp-key <key>      Prefix SKILL.md allowed-tools with <key>.<tool> (supports @@ keys)",
-          "  --out <path>         Output ZIP path (default: qwen-assistant/dist/chatcut-video-editor.zip)",
+          "  --out <path>         Output ZIP path for single-Skill build",
+          "  --out-dir <dir>      Output directory for --all builds (default: qwen-assistant/dist)",
           "  --package-dir <dir>  Override source Skill directory",
           "  --validate-only      Run Qianwen Open Platform spec checks without writing a ZIP",
         ].join("\n"),
@@ -791,8 +885,32 @@ function parseCliArgs(argv) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const opts = parseCliArgs(process.argv.slice(2));
-    const result = await buildZip(opts);
-    console.log(JSON.stringify(result, null, 2));
+    if (opts.all) {
+      const result = await buildAllZips({
+        outDir: opts.outDir,
+        mcpKey: opts.mcpKey,
+        validateOnly: opts.validateOnly,
+      });
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      const packageDir = opts.packageDir
+        ? opts.packageDir
+        : opts.skill
+          ? resolve(QWEN_ASSISTANT_DIR, opts.skill)
+          : DEFAULT_PACKAGE_DIR;
+      const outPath = opts.outPath
+        ? opts.outPath
+        : opts.skill
+          ? resolve(opts.outDir, `${opts.skill}.zip`)
+          : DEFAULT_OUT_PATH;
+      const result = await buildZip({
+        packageDir,
+        outPath,
+        mcpKey: opts.mcpKey,
+        validateOnly: opts.validateOnly,
+      });
+      console.log(JSON.stringify(result, null, 2));
+    }
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
