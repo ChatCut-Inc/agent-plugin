@@ -87,7 +87,6 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   "export_motion_graphic_prores",
   "manage_avatar",
   "manage_character",
-  "manage_custom_voice",
   "manage_product",
   "manage_voice",
   "manage_user_files",
@@ -117,7 +116,7 @@ export const FORBIDDEN_PATTERNS = [
   { label: "Local upload/media helper script", re: /upload-media(?:\.mjs)?|serve-local-media(?:\.mjs)?/ },
   { label: "Local media CLI dependency", re: /\b(?:ffmpeg|ffprobe)\b/i },
   { label: "Local runtime dependency", re: /\bNode\.js\b|\blibrosa\b|\$WORKSPACE_DIR\b|ai-working\// },
-  { label: "Desktop-only / retired / hidden MCP tool", re: /\b(?:push_asset|import_local_file|get_active_project|submit_video_translation|get_guidelines|manage_fish_audio_voice|request_asset_upload_url|finalize_uploaded_asset|submit_motion_graphic)\b/ },
+  { label: "Desktop-only / retired / hidden MCP tool", re: /\b(?:push_asset|import_local_file|get_active_project|submit_video_translation|get_guidelines|manage_fish_audio_voice|manage_custom_voice|request_asset_upload_url|finalize_uploaded_asset|submit_motion_graphic)\b/ },
   { label: "Incompatible widget or foreign form UI", re: /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice\b|\bwidget-forms\b|\bAskUserQuestion\b|\bask_followup_questions\b|visualize\.show_widget/ },
   { label: "Boot token or private handoff leak", re: /editor-boot-token|\bbrowserHandoff\b/ },
 ];

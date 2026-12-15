@@ -18,7 +18,6 @@ allowed-tools:
   - inspect_asset
   - isolate_voice
   - list_projects
-  - manage_custom_voice
   - manage_voice
   - preview_timeline
   - read_project
