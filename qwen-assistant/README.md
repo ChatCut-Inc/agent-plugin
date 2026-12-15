@@ -4,13 +4,13 @@
 
 ## 包结构总览（5 个独立场景 Skill 共同绑定同一 ChatCut 连接器）
 
-为避免单个 Skill 在 `allowed-tools` 中一次性声明全部 72 个工具导致千问平台自动生成的 `assets/tool_schema.json` 超过 540 KB 并触发 `read_file` 上下文溢出，本套件将全部 **72 个已核实 ChatCut 云端 Hosted MCP 工具** 与 **17 份云端场景/能力参考指南** 按场景拆分为 **5 个独立 Skill**，在千问开放平台全部关联至同一个 **ChatCut 连接器**：
+为避免单个 Skill 在 `allowed-tools` 中一次性声明全部 71 个工具导致千问平台自动生成的 `assets/tool_schema.json` 超过 540 KB 并触发 `read_file` 上下文溢出，本套件将全部 **71 个已核实 ChatCut 云端 Hosted MCP 工具** 与 **17 份云端场景/能力参考指南** 按场景拆分为 **5 个独立 Skill**，在千问开放平台全部关联至同一个 **ChatCut 连接器**：
 
 - `chatcut-video-editor`（**ChatCut 视频剪辑**，33 个工具，6 份指南）：项目管理、云端素材导入、通用时间线剪辑、画面核验、成片导出与产品答疑（`chatcut-plugin-basics`、`asset-import`、`verification`、`export`、`product-help`、`known-errors`）。
 - `chatcut-talking-head-captions`（**ChatCut 口播与动态字幕**，27 个工具，2 份指南）：口播精剪（去口癖/停顿/重拍）、访谈切片、多机位同步、语音转录与动态字幕（`talking-head-guide`、`transcription`）。
 - `chatcut-motion-graphics-effects`（**ChatCut 动效与特效调色**，25 个工具，3 份指南）：可编辑 JSX MG 动效、软件/App 产品宣传片、像素特效/转场/LUT 调色与视觉风格模板（`create-motion-graphics`、`app-promo-guide`、`shader-gen`）。
 - `chatcut-ai-video-remake`（**ChatCut AI 视频与爆款复刻**，26 个工具，3 份指南）：AI 视频/图片生成、参考爆款复刻换人换物、数字人口播与角色/商品管理（`video-gen`、`video-remake`、`digital-human`）。
-- `chatcut-audio-dubbing`（**ChatCut 配音音效与视频翻译**，25 个工具，3 份指南）：AI 配音与声音克隆、人声分离降噪、BGM 音乐与音效、多语言视频翻译与口型同步（`voice`、`music`、`video-translation`）。
+- `chatcut-audio-dubbing`（**ChatCut 配音音效与视频翻译**，24 个工具，3 份指南）：AI 配音与声音克隆、人声分离降噪、BGM 音乐与音效、多语言视频翻译与口型同步（`voice`、`music`、`video-translation`）。
 
 每个 Skill 目录均满足：
 - 根目录名与 `SKILL.md` 的 `name` 严格一致（1–64 位小写 kebab-case），含 `skill_type: mcp_interface`、`domain: "工具"`、`trigger`、`not_trigger`、`scope`、全字符串 `metadata`。
