@@ -153,9 +153,19 @@ test("all 5 SKILL.md files satisfy Qianwen frontmatter, tool budget cap, 100% ho
     }
   }
 
-  // Union across all 5 Skills covers 100% of HOSTED_CHAT_MCP_TOOLS (71 active tools; manage_custom_voice retired into manage_voice)
-  assert.equal(HOSTED_CHAT_MCP_TOOLS.has("manage_custom_voice"), false);
-  assert.equal(HOSTED_CHAT_MCP_TOOLS.size, 71);
+  // Union across all 5 Skills covers 100% of HOSTED_CHAT_MCP_TOOLS (66 active V1 consented tools;
+  // retired manage_custom_voice plus out-of-scope account/diagnostic/connector tools excluded)
+  for (const excluded of [
+    "manage_custom_voice",
+    "manage_memory",
+    "read_chat_history",
+    "read_diagnostic_evidence",
+    "report_user_friction",
+    "manage_user_files",
+  ]) {
+    assert.equal(HOSTED_CHAT_MCP_TOOLS.has(excluded), false, `${excluded} must stay excluded`);
+  }
+  assert.equal(HOSTED_CHAT_MCP_TOOLS.size, 66);
   const missingHosted = [...HOSTED_CHAT_MCP_TOOLS].filter((t) => !toolUnion.has(t));
   assert.deepEqual(missingHosted, [], `Missing hosted MCP tools from 5-Skill union: ${missingHosted.join(", ")}`);
 });
