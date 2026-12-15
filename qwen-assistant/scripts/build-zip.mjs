@@ -44,8 +44,6 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   // Core project, timeline, asset, script, caption & library tools
   "read_project",
   "edit_project",
-  "read_chat_history",
-  "read_diagnostic_evidence",
   "preview_timeline",
   "inspect_item",
   "browse_assets",
@@ -57,7 +55,6 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   "manage_design_style",
   "manage_template",
   "manage_skill",
-  "manage_memory",
   "edit_item",
   "split_item",
   "detach_audio",
@@ -79,7 +76,6 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   "request_asset_download",
   "search_stock_media",
   "web_browser",
-  "report_user_friction",
   "isolate_voice",
   // Skill / generation / export tools (hosted subset)
   "read_billing",
@@ -89,7 +85,6 @@ export const HOSTED_CHAT_MCP_TOOLS = new Set([
   "manage_character",
   "manage_product",
   "manage_voice",
-  "manage_user_files",
   "search_fonts",
   "submit_export",
   "submit_avatar_video",
@@ -117,6 +112,7 @@ export const FORBIDDEN_PATTERNS = [
   { label: "Local media CLI dependency", re: /\b(?:ffmpeg|ffprobe)\b/i },
   { label: "Local runtime dependency", re: /\bNode\.js\b|\blibrosa\b|\$WORKSPACE_DIR\b|ai-working\// },
   { label: "Desktop-only / retired / hidden MCP tool", re: /\b(?:push_asset|import_local_file|get_active_project|submit_video_translation|get_guidelines|manage_fish_audio_voice|manage_custom_voice|request_asset_upload_url|finalize_uploaded_asset|submit_motion_graphic)\b/ },
+  { label: "Out-of-scope Qianwen V1 account/diagnostic/connector tool", re: /\b(?:manage_memory|read_chat_history|read_diagnostic_evidence|report_user_friction|manage_user_files|list_connectors|manage_connectors|discover_connectors|connect_plugin|call_connector_tool|dropbox_list_files|dropbox_import_file|dropbox_upload_file|x_get_statistics|x_publish|x_delete_post)\b/ },
   { label: "Incompatible widget or foreign form UI", re: /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice\b|\bwidget-forms\b|\bAskUserQuestion\b|\bask_followup_questions\b|visualize\.show_widget/ },
   { label: "Boot token or private handoff leak", re: /editor-boot-token|\bbrowserHandoff\b/ },
 ];
