@@ -2,20 +2,20 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "chatcut",
   "displayName": "ChatCut",
-  "version": "1.0.1",
-  "description": "Edit videos with AI in ChatCut: cut footage, add captions and motion graphics, generate media, recreate viral videos, or install ChatCut Desktop.",
+  "version": "1.0.2",
+  "description": "Edit videos with AI on a real timeline in ChatCut: cut footage, add animated captions and motion graphics, generate media, and recreate viral videos.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "Install ChatCut on this computer",
-    "Recreate this reference video with my product",
-    "Continue editing my existing ChatCut project"
+    "List my ChatCut projects and help me start a new edit",
+    "Clean up the pauses and filler words in this talking-head video, then add animated captions",
+    "Add editable motion graphics to my video: an animated title, key-point callouts, and an end card"
   ],
   "author": {
     "name": "ChatCut",
     "email": "dev@chatcut.io",
     "url": "https://chatcut.io"
   },
-  "homepage": "https://chatcut.io/antigravity-plugin",
+  "homepage": "https://github.com/ChatCut-Inc/agent-plugin/tree/main/antigravity",
   "repository": "https://github.com/ChatCut-Inc/agent-plugin/tree/main/antigravity",
   "license": "Apache-2.0",
   "keywords": [
