@@ -50,8 +50,10 @@ test("Grok export skill covers both paths without stating the default", async ()
   assert.match(grokExport, /reads captions from the agent's active timeline/);
   assert.doesNotMatch(grokExport, /cloud by default|Cloud is Grok's default|default to `renderMode:"local"`/);
   assert.doesNotMatch(grokExport, /## Local Export Recovery|desktopExportSettings/);
+  // Grok's export delivery line now lives in the server's editing guide, which
+  // the basics Skill tells the agent to read.
   const grokBasics = await read("grok/skills/chatcut-plugin-basics/SKILL.md");
-  assert.match(grokBasics, /Both cloud and browser-local export are supported/);
+  assert.match(grokBasics, /`chatcut:\/\/editing-guide`/);
   assert.doesNotMatch(grokBasics, /cloud by default/);
   assert.doesNotMatch(grokBasics, /The default browser export downloads on/);
 });
@@ -65,6 +67,7 @@ test("basics no longer say export needs a download URL or is unavailable", async
     assert.doesNotMatch(basics, /upload, export, or capture/, path);
     assert.doesNotMatch(basics, /returns the finished render `downloadUrl`/, path);
     assert.doesNotMatch(basics, /Download the finished render locally/, path);
-    assert.match(basics, /do not switch to cloud rendering just to get a download URL/, path);
+    // The export rules moved to the editing guide the connector serves.
+    assert.match(basics, /chatcut:\/\/editing-guide/, path);
   }
 });
