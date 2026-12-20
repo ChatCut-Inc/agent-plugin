@@ -16,7 +16,7 @@
 
 <div align="center">
 
-[Website](https://chatcut.io/?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Skills](https://chatcut.io/skills?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Docs](https://chatcut.io/docs?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Setup guide](https://chatcut.io/desktop?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Pricing](https://chatcut.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Discord](https://discord.com/invite/sMjQPvwZTT) · [X](https://x.com/chatcutapp)
+[Website](https://chatcut.io/?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Skills](https://chatcut.io/skills?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Docs](https://chatcut.io/docs?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Product facts](https://chatcut.io/docs/product-facts?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Setup guide](https://chatcut.io/desktop?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Pricing](https://chatcut.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [Discord](https://discord.com/invite/sMjQPvwZTT) · [X](https://x.com/chatcutapp)
 
 **Works with**
 
@@ -67,10 +67,10 @@ ChatCut's plugin (MCP) works with ChatCut Desktop on your computer (recommended;
 
 In Codex, the ChatGPT desktop app, Claude Code or another local agent, paste `Read ChatCut.io/desktop to install ChatCut`. The agent installs ChatCut Desktop, opens sign-in and connects itself to Desktop's local `chatcut_desktop` MCP server.
 
-To install Desktop yourself, run the official installer on the macOS or Windows computer. It needs a graphical desktop but not Node.js or npm, so a Linux or remote agent can't install Desktop there:
+To install Desktop yourself, run the official installer on a macOS, Windows, or Linux x64 computer with a graphical desktop. No Node.js, npm, or sudo is required; headless servers and remote agents without access to that desktop computer cannot run Desktop there:
 
 ```sh
-# macOS 13 or newer (Apple Silicon or Intel)
+# macOS 13 or newer (Apple Silicon or Intel) or Linux x64 (glibc, AppImage)
 curl -fsSL https://chatcut.io/install.sh | sh
 ```
 
@@ -202,7 +202,7 @@ ChatCut edits your own footage and generates new media, and the result is an edi
 **Export and handoff**
 
 - MP4 video, MP3, WAV, FLAC or AAC audio, and PNG stills.
-- Premiere Pro and DaVinci Resolve XML.
+- FCP7 XML (`.xml`) for Premiere Pro and DaVinci Resolve; plus native Premiere Pro (`.prproj`), native DaVinci Resolve (`.drp`, Resolve 20.2+), and Final Cut Pro XML (`.fcpxml`) *(Desktop)*.
 - 剪映专业版 (Jianying Pro) and CapCut drafts, transparent ProRes 4444 motion graphics, 4K and HDR video, and Markdown, PDF or Word documents *(Desktop)*.
 
 **Video types:** talking-head videos, podcasts and interviews, tutorials and lectures, product demos and app promos, UGC-style product ads, short-form videos, viral video remakes, presenter and avatar videos, screen-recorded demos *(Desktop)*, multicam shoots, music videos cut to the beat *(Desktop)* and translated videos.
@@ -277,7 +277,7 @@ https://github.com/ChatCut-Inc/agent-plugin.git
 
 ## Support
 
-For product information, visit [chatcut.io](https://chatcut.io/?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin).
+For product information, verified specifications, and release history, visit [chatcut.io](https://chatcut.io/?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin), [Product facts](https://chatcut.io/docs/product-facts?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin), and [Changelog](https://chatcut.io/docs/changelog?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin).
 
 ## License
 
