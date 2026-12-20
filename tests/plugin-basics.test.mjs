@@ -32,6 +32,12 @@ for (const [host, folder, setupCommand] of hosts) {
     assert.doesNotMatch(skill, collectorReferences);
   });
 
+  test(`${host} basics document Linux x64 glibc Desktop support without stale Linux exclusions`, async () => {
+    const skill = await readFile(new URL("SKILL.md", skillRoot), "utf8");
+    assert.match(skill, /Linux x64(?:\s+with\s+glibc|\s*\(glibc\))/);
+    assert.doesNotMatch(skill, /Linux and remote agents without access|Linux\/headless environments/i);
+  });
+
   test(`${host} basics no longer bundle diagnostic scripts or references`, async () => {
     for (const path of removedResources) {
       await assert.rejects(access(new URL(path, skillRoot)), { code: "ENOENT" });
