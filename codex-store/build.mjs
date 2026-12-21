@@ -1,42 +1,31 @@
 #!/usr/bin/env node
-// Builds the ZIP uploaded to the existing ChatCut entry in the OpenAI plugin
-// directory (shared by Codex and ChatGPT) from the Hosted `codex/` package.
-//
-// Usage:
-//   node codex-store/build.mjs [--out <dir>] [--no-zip]
-//
-// The store copy differs from `codex/` in exactly three ways, all driven by
-// `codex-store/listing.json`:
-// - `name` is the dashboard identity (`chatcut-desktop`). ZIP uploads keep the
-//   dashboard's plugin identity, and Desktop removes `chatcut@*` plugins when it
-//   connects to Codex, so the store entry must not be renamed to `chatcut`.
-// - The MCP server has no headers: public submission rejects nonempty server
-//   headers. The install channel and host surface can travel only as URL
-//   parameters the backend already reads (`chatcutInstallSource`,
-//   `chatcutMcpSurface`). Codex keys stored OAuth tokens by the exact server
-//   URL and starts plugin MCP sign-in only on a fresh install, not when an
-//   update arrives, so marking the plugin's own server URL
-//   (`markChannelInMcpUrl`) would leave existing users without tools until they
-//   run `codex mcp login`. A version parameter would do that on every release.
-// - The direct-registration command in `chatcut-plugin-basics` can carry the
-//   marked URL (`markChannelInRegistration`): that path always signs in fresh,
-//   so users who register the server by hand keep the channel at no cost.
+// Build the existing ChatCut directory entry from the Desktop onboarding skill.
+// The Git marketplace in codex/ is a separate, hosted Web installation.
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { chmod, copyFile, mkdir, readFile, rm, utimes } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_DIR = "codex";
-const PACKAGE_ENTRIES = [".codex-plugin", ".mcp.json", "assets", "skills"];
-const REGISTRATION_SKILL = "skills/chatcut-plugin-basics/SKILL.md";
-const HOSTED_MCP_URL = "https://api.chatcut.io/api/external-mcp/mcp";
+const SOURCE_DIR = "chatcut-desktop-codex-plugin";
+const PLUGIN_NAME = "chatcut-desktop";
+const MANIFEST = ".codex-plugin/plugin.json";
+const SETUP = "skills/connect-chatcut-desktop/SKILL.md";
+// Include only reviewed files. copyFile materializes the shared logo symlink.
+const PACKAGE_ENTRIES = [
+  MANIFEST,
+  "assets/logo.png",
+  SETUP,
+  "skills/connect-chatcut-desktop/agents/openai.yaml",
+];
 
-// Limits from https://developers.openai.com/plugins/deploy/submission
-// (checked 2026-11-03); Codex itself enforces the defaultPrompt limits.
+// https://developers.openai.com/plugins/deploy/submission
+// https://developers.openai.com/plugins/deploy/desktop-only
 const LIMITS = {
+  description: 4000,
+  keywords: 25,
   displayName: 30,
   shortDescription: 30,
   longDescription: 4000,
@@ -60,74 +49,9 @@ const LISTING_URL_FIELDS = [
   "privacyPolicyURL",
   "termsOfServiceURL",
 ];
-// Listing copy sells the result. Setup wording belongs to the skills, and the
-// plugin guidelines forbid advertising pricing, trials, or upgrades.
-const SETUP_WORDING = /\b(install|connect)/i;
+// Explain setup in the description, while keeping the three starters creative.
 const COMMERCE_WORDING =
   /\b(free|trial|discount|subscription|credits?|pricing|upgrade)\b/i;
-
-function channelMcpUrl(baseUrl, listing) {
-  const url = new URL(baseUrl);
-  url.searchParams.set("chatcutInstallSource", listing.installSource);
-  url.searchParams.set("chatcutMcpSurface", "codex");
-  return url.href;
-}
-
-export function storeMcpUrl(baseUrl, listing) {
-  return listing.markChannelInMcpUrl ? channelMcpUrl(baseUrl, listing) : baseUrl;
-}
-
-export function storeRegistrationUrl(baseUrl, listing) {
-  return listing.markChannelInRegistration ? channelMcpUrl(baseUrl, listing) : baseUrl;
-}
-
-export function buildStoreManifest(manifest, listing) {
-  const { mcpServers, ...rest } = manifest;
-  return {
-    ...rest,
-    name: listing.pluginName,
-    // Fallback for a portal that refuses MCP on the skills-only entry: the
-    // marked registration command in the skill then carries the channel alone.
-    ...(listing.includeMcpServer !== false && { mcpServers }),
-    interface: { ...manifest.interface, screenshots: listing.screenshots },
-  };
-}
-
-function packageEntries(listing) {
-  return PACKAGE_ENTRIES.filter(
-    (entry) => entry !== ".mcp.json" || listing.includeMcpServer !== false,
-  );
-}
-
-export function buildStoreMcpConfig(mcp, listing) {
-  const mcpServers = Object.fromEntries(
-    Object.entries(mcp.mcpServers).map(([name, server]) => {
-      const { headers, http_headers, env_http_headers, ...rest } = server;
-      return [
-        name,
-        {
-          ...rest,
-          oauth_resource: server.oauth_resource ?? server.url,
-          url: storeMcpUrl(server.url, listing),
-        },
-      ];
-    }),
-  );
-  return { mcpServers };
-}
-
-export function markSkillRegistration(skillText, url) {
-  const plain = `--url ${HOSTED_MCP_URL} --oauth-resource`;
-  const occurrences = skillText.split(plain).length - 1;
-  if (occurrences !== 1) {
-    throw new Error(
-      `${REGISTRATION_SKILL}: expected one direct-registration command, found ${occurrences}`,
-    );
-  }
-  return url === HOSTED_MCP_URL
-    ? skillText
-    : skillText.replace(plain, `--url '${url}' --oauth-resource`);
-}
 
 function checkUrl(field, value, problems) {
   if (typeof value !== "string" || !value) {
@@ -146,17 +70,17 @@ function checkUrl(field, value, problems) {
   if (value.length > LIMITS.urlLength) problems.push(`interface.${field} exceeds ${LIMITS.urlLength} characters`);
 }
 
-function checkLength(field, value, limit, problems, { required = true } = {}) {
+function checkLength(field, value, limit, problems) {
   if (typeof value !== "string" || !value.trim()) {
-    if (required) problems.push(`interface.${field} is required`);
+    problems.push(`${field} is required`);
     return;
   }
-  if ([...value].length > limit) problems.push(`interface.${field} exceeds ${limit} characters`);
+  if ([...value].length > limit) problems.push(`${field} exceeds ${limit} characters`);
 }
 
 async function checkImage(field, path, root, problems) {
-  if (typeof path !== "string" || !path.startsWith("./")) {
-    problems.push(`${field} must be a ./-prefixed path`);
+  if (typeof path !== "string" || !path.startsWith("./assets/") || path.includes("..") || path.includes("\\")) {
+    problems.push(`${field} must be a path under ./assets/`);
     return;
   }
   let bytes;
@@ -177,54 +101,53 @@ async function checkImage(field, path, root, problems) {
   if (Math.min(width, height) < LIMITS.imageMinSide || Math.max(width, height) > LIMITS.imageMaxSide) {
     problems.push(`${field} ${path} is ${width}x${height}; sides must be ${LIMITS.imageMinSide}-${LIMITS.imageMaxSide} px`);
   }
-  if (field !== "interface.screenshots" && width !== height) {
+  if (width !== height) {
     problems.push(`${field} ${path} must be square`);
   }
 }
 
 async function checkOnboardingSkill(manifest, root, problems) {
   const path = manifest.extensions?.["com.openai"]?.onboardingSkill;
-  if (path === undefined) return;
-  // Codex accepts the path with or without `./`; it must name a packaged skill.
-  const relative = typeof path === "string" ? path.replace(/^\.\//, "") : "";
-  const skillsRoot = typeof manifest.skills === "string" ? `${manifest.skills.replace(/^\.\//, "").replace(/\/$/, "")}/` : null;
-  if (!skillsRoot || !relative.startsWith(skillsRoot) || !relative.endsWith("/SKILL.md") || relative.split("/").includes("..")) {
-    problems.push(`${ONBOARDING_FIELD} must point to a SKILL.md under ${manifest.skills}`);
+  if (manifest.skills !== "./skills/" || path !== `./${SETUP}`) {
+    problems.push(`${ONBOARDING_FIELD} must point to ./${SETUP} under ./skills/`);
     return;
   }
   let text;
   try {
-    text = await readFile(join(root, relative), "utf8");
+    text = await readFile(join(root, SETUP), "utf8");
   } catch {
     problems.push(`${ONBOARDING_FIELD} ${path} is missing from the package`);
     return;
   }
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
   for (const [key, limit] of Object.entries(SKILL_LIMITS)) {
-    const value = frontmatter.match(new RegExp(`^${key}:\\s*(.*)$`, "m"))?.[1].trim().replace(/^"(.*)"$/, "$1");
+    const value = frontmatter.match(new RegExp(`^${key}:[ \\t]*(.*)$`, "m"))?.[1].trim().replace(/^"(.*)"$/, "$1");
     if (!value) problems.push(`${ONBOARDING_FIELD} skill needs a ${key} in its frontmatter`);
     else if ([...value].length > limit) problems.push(`${ONBOARDING_FIELD} skill ${key} exceeds ${limit} characters`);
   }
 }
 
-/** Returns every submission problem found; an empty list means the package passes. */
-export async function validateStorePackage({ manifest, mcp, root }) {
+export async function validateStorePackage({ manifest, root }) {
   const problems = [];
   const ui = manifest.interface ?? {};
 
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.name ?? "")) {
-    problems.push("name must use lowercase letters, numbers, and single hyphens");
+  if (manifest.name !== PLUGIN_NAME) problems.push("keep the chatcut-desktop directory identity");
+  if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(manifest.version ?? "")) problems.push("version must be semver");
+  if (manifest.requires_local_executor !== true) problems.push("requires_local_executor must be true");
+  for (const key of ["apps", "hooks", "mcpServers"]) {
+    if (key in manifest) problems.push(`${key} is not part of the skills-only package`);
   }
-  if (!/^\d+\.\d+\.\d+$/.test(manifest.version ?? "")) problems.push("version must be semver");
-  if ("apps" in manifest) problems.push("apps / .app.json cannot be submitted");
-  if ("hooks" in manifest) problems.push("lifecycle hooks cannot be submitted");
+  if (manifest.extensions?.["com.openai"]?.review !== undefined) problems.push("omit MCP review for skills-only submissions");
+  checkLength("description", manifest.description, LIMITS.description, problems);
+  if (!Array.isArray(manifest.keywords) || manifest.keywords.length > LIMITS.keywords ||
+      manifest.keywords.some((word) => typeof word !== "string" || !word.trim())) {
+    problems.push("expected an array of at most 25 keywords");
+  }
   await checkOnboardingSkill(manifest, root, problems);
 
-  checkLength("displayName", ui.displayName, LIMITS.displayName, problems);
-  checkLength("shortDescription", ui.shortDescription, LIMITS.shortDescription, problems);
-  checkLength("longDescription", ui.longDescription, LIMITS.longDescription, problems);
-  checkLength("developerName", ui.developerName, LIMITS.developerName, problems);
-  checkLength("category", ui.category, Infinity, problems);
+  for (const field of ["displayName", "shortDescription", "longDescription", "developerName", "category"]) {
+    checkLength(`interface.${field}`, ui[field], LIMITS[field] ?? Infinity, problems);
+  }
   for (const field of LISTING_URL_FIELDS) checkUrl(field, ui[field], problems);
 
   const capabilities = ui.capabilities;
@@ -243,6 +166,11 @@ export async function validateStorePackage({ manifest, mcp, root }) {
   } else {
     if (new Set(prompts).size !== prompts.length) problems.push("interface.defaultPrompt entries must be unique");
     for (const prompt of prompts) {
+      if (typeof prompt !== "string" || !prompt.trim()) {
+        problems.push("starter prompt must be a non-empty string");
+        continue;
+      }
+      if (/\b(install|connect|ChatCut Web)\b/i.test(prompt)) problems.push("starter prompt should describe a creative task");
       if ([...prompt].length > LIMITS.defaultPromptLength) problems.push(`starter prompt exceeds ${LIMITS.defaultPromptLength} characters: ${prompt}`);
       if (prompt.includes("@")) problems.push(`starter prompt must not @mention: ${prompt}`);
     }
@@ -252,34 +180,26 @@ export async function validateStorePackage({ manifest, mcp, root }) {
     ["longDescription", ui.longDescription],
     ...(Array.isArray(prompts) ? prompts.map((prompt) => ["defaultPrompt", prompt]) : []),
   ]) {
-    if (SETUP_WORDING.test(text ?? "")) problems.push(`interface.${field} should describe value, not setup: ${text}`);
     if (COMMERCE_WORDING.test(text ?? "")) problems.push(`interface.${field} must not advertise pricing: ${text}`);
   }
 
-  if (ui.brandColor && !/^#[0-9A-Fa-f]{6}$/.test(ui.brandColor)) problems.push("interface.brandColor must be #RRGGBB");
-  await checkImage("interface.logo", ui.logo, root, problems);
-  await checkImage("interface.composerIcon", ui.composerIcon, root, problems);
-  for (const screenshot of ui.screenshots ?? []) {
-    await checkImage("interface.screenshots", screenshot, root, problems);
-  }
-
-  for (const [name, server] of Object.entries(mcp?.mcpServers ?? {})) {
-    for (const key of ["headers", "http_headers", "env_http_headers"]) {
-      if (server[key] && Object.keys(server[key]).length) {
-        problems.push(`mcpServers.${name}.${key} must be empty for public submission`);
-      }
+  if (ui.brandColor) {
+    if (!/^#[0-9A-Fa-f]{6}$/.test(ui.brandColor)) {
+      problems.push("interface.brandColor must be #RRGGBB");
+    } else {
+      const [r, g, b] = ui.brandColor.slice(1).match(/../g).map((hex) => {
+        const c = parseInt(hex, 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      if (1.05 / (luminance + 0.05) < 2) problems.push("interface.brandColor needs 2:1 contrast against white");
     }
-    if (!server.url?.startsWith("https://")) problems.push(`mcpServers.${name}.url must be HTTPS`);
-    if (!server.oauth_resource) problems.push(`mcpServers.${name}.oauth_resource is required`);
   }
+  for (const field of ["logo", "composerIcon", "logoDark", "composerIconDark"]) {
+    if (!field.endsWith("Dark") || field in ui) await checkImage(`interface.${field}`, ui[field], root, problems);
+  }
+  if (ui.screenshots?.length) problems.push("screenshots are outside the reviewed file list");
   return problems;
-}
-
-/** Codex's OAuth callback id for a server URL (SHA-256 of the full URL, as in rmcp-client). */
-export function codexOAuthCallbackId(serverUrl) {
-  const url = new URL(serverUrl);
-  url.hash = "";
-  return createHash("sha256").update(url.href).digest().subarray(0, 9).toString("base64url");
 }
 
 async function readJson(path) {
@@ -289,55 +209,44 @@ async function readJson(path) {
 export async function stageStorePackage({ repoRoot = REPO_ROOT, outDir }) {
   const sourceDir = join(repoRoot, SOURCE_DIR);
   const listing = await readJson(join(repoRoot, "codex-store", "listing.json"));
-  const manifest = buildStoreManifest(
-    await readJson(join(sourceDir, ".codex-plugin", "plugin.json")),
-    listing,
-  );
-  const mcp = manifest.mcpServers
-    ? buildStoreMcpConfig(await readJson(join(sourceDir, ".mcp.json")), listing)
-    : null;
-  const entries = packageEntries(listing);
-  const stageDir = join(outDir, manifest.name);
-
+  const stageDir = join(outDir, PLUGIN_NAME);
   await rm(stageDir, { recursive: true, force: true });
-  await mkdir(stageDir, { recursive: true });
-  for (const entry of entries) {
-    await cp(join(sourceDir, entry), join(stageDir, entry), {
-      recursive: true,
-      dereference: true,
-      filter: (path) => basename(path) !== ".DS_Store",
-    });
+  for (const entry of PACKAGE_ENTRIES) {
+    const target = join(stageDir, entry);
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(join(sourceDir, entry), target);
+    // A rebuilt ZIP of the same input should have the same digest.
+    await chmod(target, 0o644);
+    const epoch = new Date("2000-01-01T00:00:00Z");
+    await utimes(target, epoch, epoch);
   }
-  await writeFile(join(stageDir, ".codex-plugin", "plugin.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  if (mcp) await writeFile(join(stageDir, ".mcp.json"), `${JSON.stringify(mcp, null, 2)}\n`);
-  const skillPath = join(stageDir, REGISTRATION_SKILL);
-  const serverUrl = storeMcpUrl(HOSTED_MCP_URL, listing);
-  const registrationUrl = storeRegistrationUrl(HOSTED_MCP_URL, listing);
-  await writeFile(skillPath, markSkillRegistration(await readFile(skillPath, "utf8"), registrationUrl));
 
-  const problems = await validateStorePackage({ manifest, mcp, root: stageDir });
-  return { entries, listing, manifest, mcp, problems, registrationUrl, serverUrl, stageDir };
+  const manifest = await readJson(join(stageDir, MANIFEST));
+  const problems = await validateStorePackage({ manifest, root: stageDir });
+  if (manifest.name !== listing.pluginName) problems.push("dashboard plugin name mismatch");
+  return { listing, manifest, problems, stageDir };
 }
 
 async function main(argv) {
   const outIndex = argv.indexOf("--out");
   const outDir = resolve(outIndex >= 0 ? argv[outIndex + 1] : join(REPO_ROOT, "dist", "codex-store"));
-  const { entries, listing, manifest, problems, registrationUrl, serverUrl, stageDir } = await stageStorePackage({ outDir });
+  const { listing, manifest, problems, stageDir } = await stageStorePackage({ outDir });
   if (problems.length) {
     console.error(`Store package has ${problems.length} problem(s):\n- ${problems.join("\n- ")}`);
     process.exitCode = 1;
     return;
   }
   console.log(`Staged ${manifest.name} ${manifest.version} for ${listing.dashboardPluginId} at ${stageDir}`);
-  console.log(`MCP URL: ${serverUrl} (Codex OAuth callback id ${codexOAuthCallbackId(serverUrl)})${manifest.mcpServers ? "" : "; MCP server omitted, skill registration only"}`);
-  console.log(`Skill registration URL: ${registrationUrl} (Codex OAuth callback id ${codexOAuthCallbackId(registrationUrl)})`);
   if (argv.includes("--no-zip")) return;
 
   const zipPath = join(outDir, `${manifest.name}-${manifest.version}.zip`);
   await rm(zipPath, { force: true });
-  execFileSync("zip", ["-X", "-q", "-r", zipPath, ...entries, "-x", "*/.DS_Store"], { cwd: stageDir });
+  execFileSync("zip", ["-X", "-q", zipPath, ...PACKAGE_ENTRIES], {
+    cwd: stageDir,
+    env: { ...process.env, TZ: "UTC" },
+  });
   const zip = await readFile(zipPath);
-  console.log(`ZIP: ${zipPath} (${(await stat(zipPath)).size} bytes, sha256 ${createHash("sha256").update(zip).digest("hex")})`);
+  console.log(`ZIP: ${zipPath} (${zip.length} bytes, sha256 ${createHash("sha256").update(zip).digest("hex")})`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

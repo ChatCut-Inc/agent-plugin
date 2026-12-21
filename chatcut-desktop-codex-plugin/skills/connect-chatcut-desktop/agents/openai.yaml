@@ -1,4 +1,4 @@
 interface:
-  display_name: "Connect ChatCut Desktop"
-  short_description: "Install ChatCut Desktop to edit or recreate videos."
-  default_prompt: "Install and connect ChatCut Desktop, then help me continue my video task."
+  display_name: "Get started with ChatCut Desktop"
+  short_description: "Connect Desktop and start editing your video"
+  default_prompt: "Help me download and connect ChatCut Desktop, then continue my video task."

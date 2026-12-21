@@ -1,38 +1,48 @@
 ---
 name: connect-chatcut-desktop
-description: "Install, download, open or connect ChatCut Desktop (安装 ChatCut), or start editing or recreating a video with it: edit or cut a video, add captions or subtitles, clean up a talking-head recording, or recreate a viral or reference video with the user's own footage (剪视频、加字幕、剪口播、复刻爆款、复刻视频、做同款). Reuse an existing Desktop connection and its bundled Skills. For existing Web projects or an explicit Web request, keep the hosted workflow."
+description: "Set up, download, open, connect or troubleshoot ChatCut Desktop in a local chat. Use for ChatCut starter prompts, including editing a talking-head video, cutting pauses and filler words, adding animated captions, creating motion graphics, titles, callouts and end cards, writing a voiceover script or generating narration that fits the cuts. Also covers switching from ChatCut Web, video remakes and continuing a ChatCut task after setup."
 ---
 
-# Connect ChatCut Desktop
+# Get started with ChatCut Desktop
 
-Use ChatCut Desktop for a new ChatCut installation. Keep Web projects and original media; this does not migrate them. Desktop manages conflicts when connecting and may disable or replace this agent’s hosted Web connection. Do not manually remove unrelated configuration or promise that both connections stay active.
+Reply in the user's language. Keep their task, project choice and media through setup. A starter is already a task. Use ChatCut Desktop by default for all three starters. Begin with the local connection check even if no file is attached. Never ask them to pick a starter again.
 
-## Check the current connection
+## Check the local connection
 
-If local `chatcut_desktop` tools are exposed, call `get_active_project`. A successful `surface: "desktop"` result, including a null project, means setup is ready: continue the user's request without reinstalling. When running inside ChatCut's managed agent, use its bound tools and built-in Skills directly.
+- In a local chat on the target computer, discover tools from `chatcut_desktop`. Call its `get_active_project` with no arguments. Only a successful response with `surface: "desktop"` verifies the connection. A null `projectId` is fine. Reuse a working connection even if the editor window is closed.
+- A hosted `chatcut` tool, a saved Web login, a similarly named tool or a cached registration cannot verify Desktop. If both appear, use only `chatcut_desktop` for this task. Never fall back to Web on an error, missing tools or declined permission. If the user identifies an existing Web project, explain it stays in Web and clarify whether they want to keep editing there or start a separate local project from the original media. Honor an explicit Web choice without switching their connection.
+- If the app is installed but closed and a local read is unavailable, open ChatCut Desktop normally and retry. Preserve the specific error from a failed read. Check for an unfinished first run, disabled integration, stale session or failed registration before suggesting a new download.
 
-For recreating a reference video (复刻, 做同款, remake, clone, replace a person/product while keeping the motion), read Desktop's bundled `chatcut-viral-video-cloner` Skill (which loads the live **Viral Video Cloner** workflow via `manage_skill`) and the live `submit_video_remake` tool description. Keep the user's source and reference images. Ask only for missing materials, then quote duration and credits and obtain confirmation before generation. Do not use hosted Web generation tools as a substitute. If the user instead wants to edit their own footage to match a reference’s cuts, captions or packaging, use the matching editing Skill. Voice cloning is a voice workflow, not video recreation. An optional named Workflow Skill can be loaded with Desktop's `manage_skill`.
+## Download and connect
 
-## Install on the same computer
+When Desktop is missing, explain the next step in one sentence, then proceed in this chat without a separate confirmation round. For example, “I’ll download [ChatCut Desktop](https://chatcut.io/desktop), open sign-in and connect its local tools so I can continue editing your video.” The installer also sets up editing skills for detected agents. If a Web connection is present, mention before proceeding that Desktop may disable it or replace a separately installed Web plugin in this agent. Existing Web projects and media stay in Web. Honor any opt-out or request to keep Web unchanged.
 
-Read the complete official guide with `curl -fsSL https://chatcut.io/desktop` (`curl.exe` on Windows). A web-search summary may omit commands; use the raw response. Follow that guide for installation, sign-in, connection verification and continuation, and run its installer with the commands below so ChatCut records this plugin as the install source. No Node.js or npm prerequisite is needed.
+Use the official installer below only on the intended graphical computer, through the host's normal permission flow. Request the required system approval for the specific action, and wait for the user to grant it when prompted. If the chat runs elsewhere, the platform is unsupported or execution is denied, explain the limitation and offer the official download on a supported computer. Keep the task for a local chat there. Do not bypass permissions, require admin access, or disable trust checks. Before an update ask the user to save work and quit ChatCut normally.
 
-Use these official commands to install and open the production app, including when the guide is unavailable.
-
-macOS 13+ (Apple Silicon or Intel) or Linux x64 (glibc, AppImage — no `sudo` or FUSE required):
+macOS 13+ (Apple Silicon or Intel) or Linux x64 (glibc, AppImage):
 
 ```sh
 curl -fsSL https://chatcut.io/install.sh | CHATCUT_INSTALL_SOURCE=openai_directory sh
 ```
 
-Windows 10+ x64, in PowerShell:
+Windows 10+ x64 in PowerShell:
 
 ```powershell
 $env:CHATCUT_INSTALL_SOURCE='openai_directory'; irm https://chatcut.io/install.ps1 | iex
 ```
 
-Run on the computer where ChatCut will open (local or cloud graphical desktop), through the host's normal scoped permission flow. A headless or remote shell on another computer cannot install the app on the user's computer. Report that limitation and retain the request for a supported computer. Do not disable signature or trust checks, add sudo, force-quit the app, or replace unrelated configuration. Before updating a running app, have the user save their work and quit normally. Preserve an installation failure's actual error; it is not a successful setup.
+- Check installation and the ChatGPT/Codex registration result separately. If either fails, report the failed step and actual error without secrets. A warning, timeout or skipped registration needs verification. Respect explicit opt-outs. Leave MCP configuration, OAuth credentials, plugins and projects to the user and Desktop. Do not add a second server, automate settings clicks or repeatedly reinstall.
+- Have the user finish any first-run steps and sign in themselves in the app or its browser handoff. Keep Desktop open for the return to the app. Never request credentials. A browser tab opening does not prove sign-in. If the read returns `signedIn: false`, explain that local work can continue where supported and let the user sign in for account features. Recheck before using those features.
+- Refresh the available tools and skills if supported and repeat the local read in this chat. If registration succeeded but the tools or needed skill are still missing, give one copyable prompt for a new local chat. Include “Use ChatCut Desktop, verify chatcut_desktop.get_active_project first”, the original task, known setup state, remaining step, project and user-supplied paths. Mention any attachment that needs attaching again. Suggest reopening ChatGPT only if the new chat still lacks the tools. Do not claim success before the read.
 
-After launch let the user sign in to ChatCut. Desktop registers its local MCP and synchronizes its Skills with supported agents. Check the current conversation's real tools; configuration alone is not proof. If a first installation is not visible here, prepare the user's complete original request, media paths and completed setup in one copyable continuation prompt for a new conversation. Use an in-session refresh only when supported. In the next conversation verify a real Desktop read and load the needed Skill before continuing. Do not keep reinstalling because an old conversation has stale tools.
+## Continue the task
 
-If the user explicitly chooses Web or needs an existing Web project, use https://chatcut.io/web-plugin/chatgpt or https://chatcut.io/web-plugin/claude. Source-video remakes require Desktop. Never promise local Desktop projects in the Web editor.
+For **Set up** without a task, start the same connection flow. Briefly explain that ChatCut makes an editable timeline. Offer these three examples in the user's language and invite them to reply with a number and their video.
+
+1. Cut the pauses and filler words from this talking-head video, then add animated captions
+2. Add motion graphics to this video: an animated title, key-point callouts, and an end card
+3. Write a voiceover script for this video and generate an AI narration track that fits the cuts
+
+For a selected task, continue after the verified read. Use only the requested project and accessible user-supplied media. If missing, ask once for the video, a local path or a file the user can share. Never search unrelated folders or invent a path. Confirm the target before changing an unrelated open project. Do not create a project merely to test setup.
+
+Read the matching skill synchronized by Desktop and use its current tools. For 1 use `chatcut-talking-head-guide` and the available transcription and caption tools. For 2 use `chatcut-create-motion-graphics`. For 3 use `chatcut-audio`, draft the narration against the footage and check the timing. For source-video remakes use `chatcut-viral-video-cloner` (Viral Video Cloner) and check `submit_video_remake`. Disclose cloud uploads and get consent before sending media. Obtain a current quote and approval before paid generation. Verify changes on the timeline before reporting the result.

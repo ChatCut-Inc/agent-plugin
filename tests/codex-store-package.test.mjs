@@ -1,162 +1,122 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
-import {
-  buildStoreManifest,
-  buildStoreMcpConfig,
-  codexOAuthCallbackId,
-  markSkillRegistration,
-  stageStorePackage,
-  storeRegistrationUrl,
-  validateStorePackage,
-} from "../codex-store/build.mjs";
+import { stageStorePackage, validateStorePackage } from "../codex-store/build.mjs";
 
-const readJson = async (path) =>
-  JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+const root = fileURLToPath(new URL("../chatcut-desktop-codex-plugin/", import.meta.url));
+const readJson = async (path) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+const desktop = await readJson("chatcut-desktop-codex-plugin/.codex-plugin/plugin.json");
+const hosted = await readJson("codex/.codex-plugin/plugin.json");
+const skillPath = "skills/connect-chatcut-desktop/SKILL.md";
+const skill = await readFile(join(root, skillPath), "utf8");
 
-const listing = await readJson("codex-store/listing.json");
-const manifest = await readJson("codex/.codex-plugin/plugin.json");
-const mcp = await readJson("codex/.mcp.json");
-const hostedUrl = "https://api.chatcut.io/api/external-mcp/mcp";
+async function tempDir(t) {
+  const dir = await mkdtemp(join(tmpdir(), "chatcut-codex-store-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
 
-test("the staged directory package passes every submission check", async () => {
-  const outDir = await mkdtemp(join(tmpdir(), "chatcut-codex-store-"));
-  try {
-    const staged = await stageStorePackage({ outDir });
-    assert.deepEqual(staged.problems, []);
-    assert.equal(staged.mcp.mcpServers.chatcut.url, hostedUrl, "existing sign-ins stay valid");
-    assert.notEqual(staged.registrationUrl, hostedUrl);
-    const skill = await readFile(join(staged.stageDir, "skills/chatcut-plugin-basics/SKILL.md"), "utf8");
-    assert.ok(skill.includes(`--url '${staged.registrationUrl}' --oauth-resource`));
-    const shipped = JSON.parse(await readFile(join(staged.stageDir, ".codex-plugin/plugin.json"), "utf8"));
-    assert.equal(shipped.name, "chatcut-desktop");
-    const entries = await readdir(staged.stageDir, { recursive: true, withFileTypes: true });
-    assert.ok(entries.every((entry) => !entry.isSymbolicLink()), "standalone packages materialize shared files");
-  } finally {
-    await rm(outDir, { recursive: true, force: true });
+test("the store ZIP contains only the standalone English Desktop skill, listing and icon", async (t) => {
+  const outDir = await tempDir(t);
+  const stage = join(outDir, "chatcut-desktop");
+  await mkdir(stage);
+  // Simulate an existing build from before the Desktop migration.
+  await writeFile(join(stage, ".mcp.json"), "stale hosted server");
+  const build = () => execFileSync(process.execPath, [
+    fileURLToPath(new URL("../codex-store/build.mjs", import.meta.url)), "--out", outDir,
+  ]);
+  build();
+  const zip = join(outDir, `chatcut-desktop-${desktop.version}.zip`);
+  const first = await readFile(zip);
+  const entries = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).trim().split("\n");
+  assert.deepEqual(entries, [
+    ".codex-plugin/plugin.json", "assets/logo.png", skillPath,
+    "skills/connect-chatcut-desktop/agents/openai.yaml",
+  ]);
+  for (const entry of entries) {
+    const content = execFileSync("unzip", ["-p", zip, entry]);
+    assert.deepEqual(content, await readFile(join(root, entry)), entry);
+    if (entry.endsWith(".png")) continue;
+    assert.doesNotMatch(content.toString(), /\p{Script=Han}|external-mcp|codex mcp (?:login|add)|web-plugin\/|mcp__chatcut__|npx /u);
   }
+  await assert.rejects(readFile(join(stage, ".mcp.json")), { code: "ENOENT" });
+  build();
+  assert.deepEqual(await readFile(zip), first);
 });
 
-test("the skills-only fallback drops the MCP server but keeps the marked registration", async () => {
-  const repoRoot = await mkdtemp(join(tmpdir(), "chatcut-codex-store-repo-"));
-  const outDir = join(repoRoot, "dist");
-  try {
-    await cp(new URL("../codex/", import.meta.url), join(repoRoot, "codex"), { recursive: true, dereference: true });
-    await mkdir(join(repoRoot, "codex-store"));
-    await writeFile(
-      join(repoRoot, "codex-store/listing.json"),
-      JSON.stringify({ ...listing, includeMcpServer: false }),
-    );
-    const staged = await stageStorePackage({ repoRoot, outDir });
-    assert.deepEqual(staged.problems, []);
-    assert.equal(staged.manifest.mcpServers, undefined);
-    assert.ok(!staged.entries.includes(".mcp.json"));
-    await assert.rejects(stat(join(staged.stageDir, ".mcp.json")));
-    const skill = await readFile(join(staged.stageDir, "skills/chatcut-plugin-basics/SKILL.md"), "utf8");
-    assert.ok(skill.includes(`--url '${staged.registrationUrl}' --oauth-resource`));
-  } finally {
-    await rm(repoRoot, { recursive: true, force: true });
+test("the directory keeps its identity, while the separate Git package still serves Web", async (t) => {
+  const staged = await stageStorePackage({ outDir: await tempDir(t) });
+  assert.deepEqual(staged.problems, []);
+  assert.deepEqual(staged.manifest, desktop);
+  assert.equal(staged.listing.pluginName, "chatcut-desktop");
+  assert.equal(desktop.name, staged.listing.pluginName);
+  assert.equal(desktop.requires_local_executor, true);
+  assert.equal(desktop.mcpServers, undefined);
+  assert.equal(hosted.name, "chatcut");
+  assert.equal(hosted.mcpServers, "./.mcp.json");
+  const web = (await readJson("codex/.mcp.json")).mcpServers.chatcut;
+  assert.equal(web.url, "https://api.chatcut.io/api/external-mcp/mcp");
+  assert.equal(web.oauth_resource, web.url);
+});
+
+test("Set up and all three original creative starters use the same local onboarding skill", () => {
+  assert.equal(desktop.extensions["com.openai"].onboardingSkill, `./${skillPath}`);
+  assert.deepEqual(desktop.interface.defaultPrompt, hosted.interface.defaultPrompt);
+  const offers = Array.from(skill.matchAll(/^\d\. (.+)$/gm), (match) => match[1]);
+  assert.deepEqual(offers, desktop.interface.defaultPrompt);
+  assert.match(desktop.interface.longDescription, /ChatCut Desktop/);
+  assert.match(desktop.interface.longDescription, /Web projects stay/);
+  for (const name of ["chatcut-talking-head-guide", "chatcut-create-motion-graphics", "chatcut-audio"]) {
+    assert.ok(skill.includes(name), name);
   }
+  assert.match(skill, /name: connect-chatcut-desktop/);
+  assert.match(skill, /chatcut_desktop/);
+  assert.match(skill, /get_active_project/);
+  assert.match(skill, /surface: "desktop"/);
+  assert.match(skill, /signedIn: false/);
+  assert.match(skill, /Never fall back to Web/);
+  assert.match(skill, /https:\/\/chatcut.io\/install.sh \| CHATCUT_INSTALL_SOURCE=openai_directory sh/);
+  assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
 });
 
-test("setup runs a packaged onboarding skill that offers the listing's starter prompts", async () => {
-  const outDir = await mkdtemp(join(tmpdir(), "chatcut-codex-store-"));
-  try {
-    const staged = await stageStorePackage({ outDir });
-    const path = staged.manifest.extensions["com.openai"].onboardingSkill;
-    assert.equal(path, "./skills/get-started/SKILL.md");
-    assert.equal(staged.manifest.interface.onboardingSkill, undefined, "the field sits outside interface");
-    const skill = await readFile(join(staged.stageDir, path), "utf8");
-    assert.match(skill, /^---\nname: get-started\n/);
-    for (const prompt of manifest.interface.defaultPrompt) {
-      assert.ok(skill.includes(prompt), `onboarding skill should offer: ${prompt}`);
-    }
-  } finally {
-    await rm(outDir, { recursive: true, force: true });
-  }
-});
-
-test("the store build keeps the dashboard identity and the shared listing", () => {
-  const store = buildStoreManifest(manifest, listing);
-  assert.equal(store.name, listing.pluginName);
-  assert.ok(!store.name.startsWith("chatcut@") && store.name !== "chatcut");
-  assert.equal(store.version, manifest.version);
-  assert.equal(store.skills, manifest.skills);
-  assert.equal(store.interface.defaultPrompt, manifest.interface.defaultPrompt);
-  assert.equal(manifest.name, "chatcut", "git installs keep their plugin id");
-});
-
-test("directory installs send no headers and keep the signed-in MCP URL", () => {
-  const server = buildStoreMcpConfig(mcp, listing).mcpServers.chatcut;
-  assert.equal(server.http_headers, undefined);
-  assert.equal(server.oauth_resource, hostedUrl);
-  // Codex keys sign-ins by exact URL and signs plugin servers in only on a
-  // fresh install, so a changed URL would strand users after the update.
-  assert.equal(server.url, hostedUrl);
-  assert.equal(listing.markChannelInMcpUrl, false);
-});
-
-test("manual registrations carry a stable channel in the URL", () => {
-  assert.equal(listing.markChannelInRegistration, true);
-  const url = new URL(storeRegistrationUrl(hostedUrl, listing));
-  assert.equal(url.origin + url.pathname, hostedUrl);
-  assert.equal(url.searchParams.get("chatcutInstallSource"), listing.installSource);
-  assert.equal(url.searchParams.get("chatcutMcpSurface"), "codex");
-  // A per-release value would force a new sign-in on every version.
-  assert.equal(url.searchParams.get("chatcutPluginVersion"), null);
-  assert.match(listing.installSource, /^[a-z][a-z0-9_]{1,47}$/);
-
-  assert.equal(storeRegistrationUrl(hostedUrl, { ...listing, markChannelInRegistration: false }), hostedUrl);
-  const marked = buildStoreMcpConfig(mcp, { ...listing, markChannelInMcpUrl: true }).mcpServers.chatcut;
-  assert.equal(marked.url, storeRegistrationUrl(hostedUrl, listing));
-});
-
-test("the callback id matches the one production Codex installs register", () => {
-  assert.equal(codexOAuthCallbackId(hostedUrl), "ZQAWwulZeXV1");
-});
-
-test("the registration command is rewritten exactly once", () => {
-  const command = `codex mcp add chatcut --url ${hostedUrl} --oauth-resource ${hostedUrl}`;
-  const url = `${hostedUrl}?chatcutInstallSource=x&chatcutMcpSurface=codex`;
-  assert.equal(markSkillRegistration(command, url), `codex mcp add chatcut --url '${url}' --oauth-resource ${hostedUrl}`);
-  assert.equal(markSkillRegistration(command, hostedUrl), command);
-  assert.throws(() => markSkillRegistration("no command here", url), /expected one/);
-  assert.throws(() => markSkillRegistration(`${command}\n${command}`, url), /found 2/);
-});
-
-test("the validator rejects listings the directory would refuse", async () => {
-  const root = new URL("../codex/", import.meta.url).pathname;
-  const bad = {
-    ...manifest,
+test("reject hosted or mixed manifests, missing setup, invalid fields and unsafe asset paths", async () => {
+  const invalid = {
+    ...desktop,
+    name: "chatcut",
+    requires_local_executor: false,
     apps: "./.app.json",
+    hooks: "./hooks.json",
+    mcpServers: "./.mcp.json",
+    extensions: { "com.openai": { onboardingSkill: "../some/SKILL.md", review: {} } },
+    keywords: Array(26).fill("video"),
     interface: {
-      ...manifest.interface,
+      ...desktop.interface,
       shortDescription: "Install and connect ChatCut Desktop",
+      brandColor: "#ffFFFF",
+      screenshots: ["./assets/missing.png"],
       privacyPolicyURL: "http://chatcut.io/privacy",
-      defaultPrompt: ["Help me connect to ChatCut Web"],
+      composerIcon: "./assets/../../logo.png",
+      logo: "./assets/missing.png",
+      defaultPrompt: ["Help me connect to ChatCut Web", "", "@".repeat(129)],
     },
   };
-  const problems = await validateStorePackage({ manifest: bad, mcp, root });
-  const expected = [
-    /apps/,
-    /shortDescription exceeds 30/,
-    /shortDescription should describe value/,
-    /privacyPolicyURL must be HTTPS/,
-    /must list 3 starter prompts/,
-    /http_headers must be empty/,
-  ];
-  for (const pattern of expected) {
-    assert.ok(problems.some((problem) => pattern.test(problem)), `missing ${pattern}: ${problems.join("; ")}`);
+  const problems = await validateStorePackage({ manifest: invalid, root });
+  for (const expected of [
+    "contrast", "screenshots", "identity", "requires_local_executor", "apps", "hooks", "mcpServers", "omit MCP review",
+    "onboardingSkill", "25 keywords", "shortDescription exceeds 30", "privacyPolicyURL must be HTTPS",
+    "composerIcon must be a path", "missing.png is missing", "creative task", "non-empty",
+    "exceeds 128", "must not @mention",
+  ]) {
+    assert.ok(problems.some((problem) => problem.includes(expected)), expected);
   }
-
-  const onboarding = (onboardingSkill) => ({ ...manifest, extensions: { "com.openai": { onboardingSkill } } });
-  const missing = await validateStorePackage({ manifest: onboarding("./skills/missing/SKILL.md"), mcp, root });
-  assert.ok(missing.some((problem) => /onboardingSkill .* missing/.test(problem)), missing.join("; "));
-  const outside = await validateStorePackage({ manifest: onboarding("./README.md"), mcp, root });
-  assert.ok(outside.some((problem) => /onboardingSkill must point to a SKILL\.md/.test(problem)), outside.join("; "));
-  const bare = await validateStorePackage({ manifest: onboarding("skills/get-started/SKILL.md"), mcp, root });
-  assert.ok(!bare.some((problem) => /onboardingSkill/.test(problem)), "Codex accepts the path without ./");
+  for (const defaultPrompt of [[], ["one", "one", "three"]]) {
+    const manifest = { ...desktop, interface: { ...desktop.interface, defaultPrompt } };
+    const issues = await validateStorePackage({ manifest, root });
+    assert.match(issues.join(" "), /defaultPrompt/);
+  }
 });

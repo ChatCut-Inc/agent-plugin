@@ -1,7 +1,7 @@
 {
   "name": "chatcut-desktop",
-  "version": "1.11.1",
-  "description": "Edit videos with AI in ChatCut from your agent: install ChatCut Desktop, cut footage, add captions, clean up talking-head recordings, recreate viral videos with your own footage, and keep editing existing ChatCut Web projects.",
+  "version": "1.12.0",
+  "description": "Edit talking-head videos, animate graphics and generate voiceovers on an editable timeline in ChatCut Desktop. Get help downloading the app and connecting its local tools.",
   "author": {
     "name": "ChatCut",
     "email": "dev@chatcut.io",
@@ -13,32 +13,38 @@
   "keywords": [
     "chatcut",
     "desktop",
-    "video",
     "video-editing",
     "ai-video-editor",
     "captions",
     "subtitles",
+    "transcription",
     "talking-head",
-    "viral-video",
+    "motion-graphics",
+    "video-generation",
+    "image-generation",
+    "text-to-speech",
+    "voiceover",
+    "music-generation",
+    "sound-effects",
+    "video-translation",
     "video-remake",
-    "codex",
-    "mcp",
-    "apple-silicon",
-    "intel-mac",
-    "windows",
-    "install",
-    "video-remake",
-    "video-recreation"
+    "timeline"
   ],
+  "requires_local_executor": true,
   "skills": "./skills/",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/connect-chatcut-desktop/SKILL.md"
+    }
+  },
   "interface": {
     "displayName": "ChatCut",
-    "shortDescription": "Edit and recreate videos",
-    "longDescription": "Edit videos with AI in ChatCut: ask in your own words to install ChatCut Desktop, cut footage, add captions and subtitles, clean up a talking-head recording, add B-roll, music and motion graphics, recreate a viral video's shots and pacing with your own footage, or keep editing an existing ChatCut Web project. The plugin installs and connects the signed ChatCut Desktop app, which keeps projects on your computer.",
+    "shortDescription": "Edit, animate & generate video",
+    "longDescription": "Turn your footage into an editable video in ChatCut Desktop. Describe the changes you want in chat, then open the timeline to adjust any cut, caption or graphic yourself.\n\nEdit talking-head videos\nCut pauses, filler words and repeated takes. Add animated captions, B-roll, music and sound effects, or reframe an interview into vertical shorts.\n\nCreate motion graphics\nIntroduce a speaker with an animated title, highlight key points as they come up and finish with an end card.\n\nGenerate assets for your edit\nWrite and time a voiceover to your cuts. Generate images, video clips, music and sound effects, or translate and dub a video. Check the result and export an MP4.\n\nUse a local chat on the computer with your footage. The plugin guides you through downloading ChatCut Desktop and connecting its local tools. Some features require sign-in and cloud processing. Existing ChatCut Web projects stay on the web.",
     "developerName": "ChatCut",
     "category": "Creativity",
     "capabilities": [
-      "Interactive",
+      "Read",
       "Write"
     ],
     "websiteURL": "https://chatcut.io",
@@ -46,9 +52,9 @@
     "privacyPolicyURL": "https://chatcut.io/privacy",
     "termsOfServiceURL": "https://chatcut.io/terms",
     "defaultPrompt": [
-      "Install ChatCut on this computer.",
-      "Recreate this viral video with my own footage, keeping its shots and pacing.",
-      "Cut this talking-head video tighter and add captions."
+      "Cut the pauses and filler words from this talking-head video, then add animated captions",
+      "Add motion graphics to this video: an animated title, key-point callouts, and an end card",
+      "Write a voiceover script for this video and generate an AI narration track that fits the cuts"
     ],
     "brandColor": "#111827",
     "composerIcon": "./assets/logo.png",

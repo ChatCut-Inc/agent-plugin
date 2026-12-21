@@ -1,37 +1,17 @@
-# ChatCut Desktop Codex plugin
+# ChatCut Desktop for the OpenAI plugin directory
 
-This directory is the standalone source for the store-facing, skill-only
-`chatcut-desktop-codex-plugin`. It displays as **ChatCut** and teaches Codex how
-to download, install, open, connect, or repair the signed production ChatCut
-Desktop app using the host's native tools.
+This is the source for the **ChatCut** directory listing (`chatcut-desktop`).
+It contains one English onboarding skill, the Codex manifest and the shared
+ChatCut icon. Build the [directory ZIP](../codex-store/README.md) from the
+repository root so the icon is a regular file in the archive.
 
-The plugin deliberately contains:
+Start a local chat in the ChatGPT desktop app. Choose **Set up** or any of the
+three creative starters. If you already have a working local connection, the
+skill continues with it. Otherwise it explains the download, opens the official
+ChatCut Desktop installer through the host's permission flow and helps you
+finish sign-in. ChatCut Desktop registers its own `chatcut_desktop` MCP server
+and supplies the editing skills. You can adjust the result in the editor.
 
-- one connection skill: `skills/connect-chatcut-desktop`;
-- the Codex plugin manifest in `.codex-plugin/plugin.json`;
-- the public ChatCut logo in `assets/logo.png`.
-
-It deliberately contains no installer scripts, MCP manifest, or ChatCut editing
-skills. The skill points Codex at the complete official setup guide and signed installers. The installed Desktop app owns the local
-`chatcut_desktop` MCP server and synchronizes its current editing skills into
-Codex.
-
-The official installer owns platform signature checks and safe replacement. The connection Skill verifies real local tool access before continuing with Desktop’s bundled editing and generation Skills.
-
-## Repository isolation
-
-This folder has no `package.json`, is not registered as a workspace package,
-and is not imported by any ChatCut application or build.
-
-## Build the upload ZIP
-
-Run from the repository root:
-
-```sh
-cd chatcut-desktop-codex-plugin
-zip -X -r chatcut-desktop-codex-plugin.zip .codex-plugin assets skills \
-  -x '*/.DS_Store' '.DS_Store'
-```
-
-Upload the resulting archive through the existing ChatCut plugin's **Skills
-only** update flow. Do not create a second plugin identity.
+Your Web projects stay in ChatCut Web. Connecting Desktop may disable a hosted
+connection or replace a separately installed Web plugin in this agent. The
+[Git marketplace package](../codex/) remains available for explicit Web use.

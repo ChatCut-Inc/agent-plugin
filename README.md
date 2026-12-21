@@ -209,7 +209,7 @@ ChatCut edits your own footage and generates new media, and the result is an edi
 
 ## What Is Included
 
-- `codex/` - the Codex plugin package.
+- `codex/` - the hosted Web plugin for the Codex Git marketplace.
 - `claude/` - the Claude Code plugin package.
 - `grok/` - the Grok Bot plugin package (hidden from Cursor).
 - `cursor/` - the Cursor plugin package (hidden from Grok Bot); its skills and assets symlink to `grok/`.
@@ -223,9 +223,9 @@ ChatCut edits your own footage and generates new media, and the result is an edi
 - `qwen/` - the Qwen Work (千问办公) expert kit for the hosted Web plugin; see [its README](./qwen/README.md).
 - `chatcut-desktop-codex-plugin/` - the store-facing, skill-only package that
   helps Codex install and connect the signed ChatCut Desktop app.
-- `codex-store/` - builds the OpenAI plugin directory ZIP from `codex/`; see
+- `codex-store/` - builds the OpenAI directory ZIP from `chatcut-desktop-codex-plugin/`; see
   [its README](./codex-store/README.md).
-- `codex/.codex-plugin/plugin.json` - Codex plugin metadata.
+- `codex/.codex-plugin/plugin.json` - metadata for the hosted Git package.
 - `claude/.claude-plugin/plugin.json` - Claude Code plugin metadata.
 - `grok/.cursor-plugin/plugin.json` and `cursor/.cursor-plugin/plugin.json` - Grok Bot and Cursor plugin metadata, both listed in `.cursor-plugin/marketplace.json`.
 - `gemini-extension.json` - Gemini CLI extension manifest (hosted MCP only; install with `gemini extensions install https://github.com/ChatCut-Inc/agent-plugin`).
