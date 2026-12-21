@@ -44,7 +44,7 @@ metadata:
 
 # ChatCut 视频剪辑与项目管理（千问助手）
 
-本技能负责 ChatCut 云端视频项目全生命周期管理、素材导入、通用时间线剪辑、画面验收、云端导出成片以及产品答疑。命中用户意图后，先按需读取基础规则指南 [chatcut-plugin-basics](references/chatcut-plugin-basics/guide.md) 锁定目标云端项目，再按场景读取对应参考指南执行。
+本技能负责 ChatCut 云端视频项目全生命周期管理、素材导入、通用时间线剪辑、画面验收、云端导出成片以及产品答疑。命中用户意图后，先按需读取基础规则指南 [chatcut-plugin-basics](references/chatcut-plugin-basics/guide.md) 锁定目标云端项目（调用 `list_projects` 查看全部或最近项目时省略 `query`，仅在用户给出具体关键词时传 `query`；按词无匹配时自动去掉 `query` 重查一次），再按场景读取对应参考指南执行。
 
 ## 意图路由表
 

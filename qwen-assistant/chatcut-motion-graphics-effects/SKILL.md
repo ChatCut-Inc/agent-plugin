@@ -41,7 +41,7 @@ metadata:
 
 # ChatCut MG 动效、产品宣传片与特效调色（千问助手）
 
-本技能负责 ChatCut 云端的可编辑 MG 动画、软件/App/SaaS 产品宣传片，以及视频特效、转场、蒙版与 LUT 调色。进入任务后，先锁定目标云端项目（`list_projects` / `create_project` / `target_project`），再按场景读取对应指南执行。
+本技能负责 ChatCut 云端的可编辑 MG 动画、软件/App/SaaS 产品宣传片，以及视频特效、转场、蒙版与 LUT 调色。进入任务后，先锁定目标云端项目（`list_projects` 浏览全部/最近项目时省略 `query`，按词无匹配时去掉 `query` 重查；或 `create_project` / `target_project`），再按场景读取对应指南执行。
 
 ## 意图路由表
 

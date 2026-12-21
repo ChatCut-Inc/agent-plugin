@@ -43,7 +43,7 @@ metadata:
 
 # ChatCut 口播精剪与动态字幕（千问助手）
 
-本技能负责 ChatCut 云端的有声口播/访谈/播客剪辑、多机位同步、语音转录以及字幕校对/翻译/动态样式。进入任务后，先用 `list_projects` / `target_project` / `read_project` 锁定目标项目与时间线状态，再读取对应指南执行。
+本技能负责 ChatCut 云端的有声口播/访谈/播客剪辑、多机位同步、语音转录以及字幕校对/翻译/动态样式。进入任务后，先用 `list_projects`（浏览全部/最近项目时省略 `query`，按词无匹配时去掉 `query` 重查） / `target_project` / `read_project` 锁定目标项目与时间线状态，再读取对应指南执行。
 
 ## 意图路由表
 

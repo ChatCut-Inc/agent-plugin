@@ -40,7 +40,7 @@ metadata:
 
 # ChatCut 配音、音效音乐与视频翻译（千问助手）
 
-本技能负责 ChatCut 云端的 AI 配音与声音克隆、人声分离降噪、背景音乐/原创歌曲、音效生成，以及多语言视频译制配音与口型同步。进入任务后，先锁定目标云端项目（`list_projects` / `create_project` / `target_project`），再按场景读取对应指南执行。
+本技能负责 ChatCut 云端的 AI 配音与声音克隆、人声分离降噪、背景音乐/原创歌曲、音效生成，以及多语言视频译制配音与口型同步。进入任务后，先锁定目标云端项目（`list_projects` 浏览全部/最近项目时省略 `query`，按词无匹配时去掉 `query` 重查；或 `create_project` / `target_project`），再按场景读取对应指南执行。
 
 ## 意图路由表
 
