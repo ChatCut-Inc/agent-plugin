@@ -42,7 +42,7 @@ metadata:
 
 # ChatCut AI 视频生成、爆款复刻与数字人（千问助手）
 
-本技能负责 ChatCut 云端的 AI 视频与图片生成、爆款视频动作复刻（换人/换装/换商品/换背景）以及数字人口播视频。进入任务后，先锁定目标云端项目（`list_projects` / `create_project` / `target_project`），再按场景读取对应指南执行。
+本技能负责 ChatCut 云端的 AI 视频与图片生成、爆款视频动作复刻（换人/换装/换商品/换背景）以及数字人口播视频。进入任务后，先锁定目标云端项目（`list_projects` 浏览全部/最近项目时省略 `query`，按词无匹配时去掉 `query` 重查；或 `create_project` / `target_project`），再按场景读取对应指南执行。
 
 ## 意图路由表
 
