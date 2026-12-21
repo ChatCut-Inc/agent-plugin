@@ -80,6 +80,10 @@ test("Set up and all three original creative starters use the same local onboard
   assert.match(skill, /surface: "desktop"/);
   assert.match(skill, /signedIn: false/);
   assert.match(skill, /Never fall back to Web/);
+  assert.match(skill, /without a separate confirmation round/);
+  assert.match(skill, /approval to run this specific command outside the sandbox/);
+  assert.match(skill, /Retry the local read in this chat/);
+  assert.match(skill, /original request verbatim/);
   assert.match(skill, /https:\/\/chatcut.io\/install.sh \| CHATCUT_INSTALL_SOURCE=openai_directory sh/);
   assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
 });
