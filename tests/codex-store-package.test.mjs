@@ -88,6 +88,15 @@ test("Set up and all three original creative starters use the same local onboard
   assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
 });
 
+test("a stale launcher and editing skills cannot make npm a prerequisite for Desktop setup", () => {
+  const [setup, editing] = skill.split("## Continue the task");
+  assert.match(setup, /Verify Desktop before loading any editing skill/);
+  assert.match(setup, /If the app is absent, go directly to the official installer/);
+  assert.match(setup, /Do not use npm, `npx` or a package registry/);
+  assert.doesNotMatch(setup, /@chatcut\/cli|npm (?:login|exec|install)|chatcut-(?:talking-head-guide|create-motion-graphics|audio)/);
+  assert.match(editing, /continue after the verified read/i);
+});
+
 test("reject hosted or mixed manifests, missing setup, invalid fields and unsafe asset paths", async () => {
   const invalid = {
     ...desktop,

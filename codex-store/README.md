@@ -13,7 +13,7 @@ From the repository root with Node.js and Info-ZIP installed, run
 ```sh
 node --test tests/*.test.mjs
 node codex-store/build.mjs
-unzip -l dist/codex-store/chatcut-desktop-1.12.0.zip
+unzip -l dist/codex-store/chatcut-desktop-1.12.1.zip
 ```
 
 The builder prints the archive path and SHA-256. Use `--no-zip` to stage only
@@ -68,7 +68,12 @@ outside the submission ZIP.
    projects, a single working local target, no Web OAuth prompt or silent
    fallback, and untouched unrelated integrations. Test explicit opt-out,
    denied permissions, an inactive app, interrupted sign-in and stale tools.
-4. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
+4. Repeat after uninstalling only the app, keeping the Desktop registration
+   and synchronized editing skills. With a private npm registry that requires
+   authentication, verify that all three starters still use the official
+   installer without a package lookup or npm sign-in. Test the normal setup
+   button and the path that postpones setup.
+5. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
    Linux x64 installer instructions. Record exactly which platforms ran.
 
 ## Release

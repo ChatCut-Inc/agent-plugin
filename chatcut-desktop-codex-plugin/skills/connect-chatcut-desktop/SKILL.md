@@ -1,17 +1,19 @@
 ---
 name: connect-chatcut-desktop
-description: "Set up, download, open, connect or troubleshoot ChatCut Desktop in a local chat. Use for ChatCut starter prompts, including editing a talking-head video, cutting pauses and filler words, adding animated captions, creating motion graphics, titles, callouts and end cards, writing a voiceover script or generating narration that fits the cuts. Also covers switching from ChatCut Web, video remakes and continuing a ChatCut task after setup."
+description: "Use first for every ChatCut starter in a local chat. Verify the Desktop connection before loading editing skills for talking-head videos, pause and filler removal, animated captions, motion graphics, titles, callouts, end cards, voiceover scripts, AI narration or video remakes. Download, open, connect or troubleshoot ChatCut Desktop, switch from ChatCut Web and continue the original task."
 ---
 
 # Get started with ChatCut Desktop
 
-Reply in the user's language. Keep their task, project choice and media through setup. A starter is already a task. Use ChatCut Desktop by default for all three starters. Begin with the local connection check even if no file is attached. Never ask them to pick a starter again.
+Use this guide first for all three starters, even without an attachment. Reply in the user's language and keep their original request, project choice and media. Never ask them to pick a starter again.
+
+**Verify Desktop before loading any editing skill.** Previously installed skills and launchers can survive an uninstall. For setup and reconnection, follow this guide even if a task-specific skill suggests a CLI check. Do not use npm, `npx` or a package registry for setup. Never ask the user to log in to npm or change their registry.
 
 ## Check the local connection
 
 - In a local chat on the target computer, discover tools from `chatcut_desktop`. Call its `get_active_project` with no arguments. Only a successful response with `surface: "desktop"` verifies the connection. A null `projectId` is fine. Reuse a working connection even if the editor window is closed.
 - A hosted `chatcut` tool, a saved Web login, a similarly named tool or a cached registration cannot verify Desktop. If both appear, use only `chatcut_desktop` for this task. Never fall back to Web on an error, missing tools or declined permission. If the user identifies an existing Web project, explain it stays in Web and clarify whether they want to keep editing there or start a separate local project from the original media. Honor an explicit Web choice without switching their connection.
-- Missing tools alone do not mean the app is missing. Check the normal application locations on this computer. If installed but closed, open ChatCut Desktop normally and retry. Preserve the specific error from a failed read. Check for an unfinished first run, disabled integration, stale session or failed registration before suggesting a new download.
+- If the tool is missing or fails, keep the error and check the normal application locations on this computer. If the app is absent, go directly to the official installer below, even if a launcher is registered. If installed but closed, open ChatCut Desktop normally and retry. Check for an unfinished first run, disabled integration, stale session or failed registration before suggesting a new download.
 
 ## Download and connect
 
