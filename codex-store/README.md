@@ -13,7 +13,7 @@ From the repository root with Node.js and Info-ZIP installed, run
 ```sh
 node --test tests/*.test.mjs
 node codex-store/build.mjs
-unzip -l dist/codex-store/chatcut-desktop-1.12.1.zip
+unzip -l dist/codex-store/chatcut-desktop-1.12.2.zip
 ```
 
 The builder prints the archive path and SHA-256. Use `--no-zip` to stage only

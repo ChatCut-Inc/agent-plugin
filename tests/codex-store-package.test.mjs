@@ -88,6 +88,23 @@ test("Set up and all three original creative starters use the same local onboard
   assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
 });
 
+test("warn before opening an installed app and preserve the task across setup interruptions", () => {
+  const [setup] = skill.split("## Continue the task");
+  const warning = setup.indexOf("before opening, installing or reconnecting Desktop");
+  assert.ok(warning >= 0 && warning < setup.indexOf("If installed but closed"));
+  assert.match(setup, /keep Web unchanged, stop before switching/);
+  assert.match(setup, /byte count is increasing, let the installer finish/);
+  assert.match(setup, /If the download fails, keep the task and offer the \[official download\]\(https:\/\/chatcut\.io\/desktop\)/);
+  assert.match(setup, /Do not substitute a cached installer/);
+  assert.match(setup, /omit `signedIn`.*check account status in Desktop/);
+  assert.match(setup, /After registration, try `chatcut_desktop.get_active_project`/);
+  const [retry, handoff] = setup.split("Only if registration succeeded");
+  assert.match(retry, /Retry the local read in this chat/);
+  assert.match(handoff, /Start a new chat on this computer/);
+  assert.match(handoff, /original request verbatim/);
+  assert.match(handoff, /Omit credentials and sign-in links/);
+});
+
 test("a stale launcher and editing skills cannot make npm a prerequisite for Desktop setup", () => {
   const [setup, editing] = skill.split("## Continue the task");
   assert.match(setup, /Verify Desktop before loading any editing skill/);
