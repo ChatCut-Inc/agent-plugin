@@ -1,54 +1,87 @@
 # ChatCut in the OpenAI plugin directory
 
-This folder turns the Hosted Codex package in `codex/` into the ZIP uploaded to
-the existing **ChatCut** entry in the OpenAI plugin directory (shared by Codex
-and ChatGPT; dashboard identity `chatcut-desktop`, ID in `listing.json`).
+Build an update to the existing **ChatCut** entry (`chatcut-desktop`, dashboard
+ID in `listing.json`). The [Desktop package](../chatcut-desktop-codex-plugin/)
+owns the directory manifest and setup skill. Its three creative tasks follow
+[the original listing update](https://github.com/ChatCut-Inc/agent-plugin/pull/40).
+The separate Git marketplace entry `chatcut@chatcut-inc` still serves ChatCut Web.
 
-It deliberately holds no copy of the skills or listing text. Starter prompts,
-descriptions, and listing links live in `codex/.codex-plugin/plugin.json`, so
-git and directory installs show the same listing. The same manifest sets
-`extensions["com.openai"].onboardingSkill` to `skills/get-started`, which Codex
-runs when the user chooses Set up after installing; keep its three starters
-identical to `interface.defaultPrompt` (a test checks this). `listing.json`
-holds only what must differ in the directory build:
+## Build and inspect
 
-- `pluginName`: the dashboard identity. Do not change it to `chatcut`; ChatCut
-  Desktop removes `chatcut@*` plugins when it connects to Codex.
-- `installSource`: the backend `install_source` value for directory installs,
-  registered in the ChatCut repo's `docs/development/analytics/install-source.md`.
-- `markChannelInMcpUrl`: puts `chatcutInstallSource` and `chatcutMcpSurface`
-  on the plugin's own MCP URL. Public submission rejects MCP server headers, so
-  the URL is the only channel marker that survives review. Keep it `false`:
-  Codex keys stored sign-ins by the exact server URL and starts plugin MCP
-  sign-in only on a fresh install, so after the update existing directory users
-  whose server comes from the plugin would see "not logged in" and lose ChatCut
-  tools until they run `codex mcp login chatcut`.
-- `markChannelInRegistration`: puts the same parameters on the
-  direct-registration command in `chatcut-plugin-basics`. That command always
-  signs in fresh, so it costs nothing and still counts users who register the
-  server by hand from this package.
-- `includeMcpServer`: set to `false` only if the portal refuses an MCP server
-  on this skills-only entry. The package then ships skills alone, and the
-  direct-registration command still follows `markChannelInRegistration`.
-- `screenshots`: optional `./assets/...` PNG paths, at most 4096 px per side
-  and 5 MiB each.
-
-App IDs are not set here: plugin ZIPs with `apps` / `.app.json` cannot
-currently be submitted, and an MCP app cannot be added to an existing
-skills-only entry.
-
-## Build
+From the repository root with Node.js and Info-ZIP installed, run
 
 ```sh
+node --test tests/*.test.mjs
 node codex-store/build.mjs
+unzip -l dist/codex-store/chatcut-desktop-1.12.2.zip
 ```
 
-The script stages `dist/codex-store/chatcut-desktop/`, validates it against the
-directory limits (listing lengths, HTTPS listing URLs, three starter prompts,
-square PNG icons, no MCP headers, no apps or hooks, an onboarding skill that is
-a packaged `SKILL.md` with a name and description), and writes
-`dist/codex-store/chatcut-desktop-<version>.zip`. Use `--no-zip` to stage only
-and `--out <dir>` to stage elsewhere. It exits non-zero on any problem.
+The builder prints the archive path and SHA-256. Use `--no-zip` to stage only
+or `--out <directory>` to choose an output location. It replaces the
+`chatcut-desktop/` staging directory there. The ZIP contains the compatibility
+manifest, the resolved PNG, and the setup skill with its display metadata.
+Only the four reviewed files enter the archive.
 
-Bump `codex/.codex-plugin/plugin.json` before each upload: every upload needs a
-new version, and only one review can be active per plugin.
+This is a [desktop-only, skills-only plugin](https://developers.openai.com/plugins/deploy/desktop-only).
+The Codex manifest declares `requires_local_executor` at the top level and
+`onboardingSkill` in `extensions.com.openai`. Desktop handles native MCP
+registration and skill synchronization. The package includes no MCP server,
+OAuth setup, app, hook, installer binary or npm bridge. The official installer
+uses `CHATCUT_INSTALL_SOURCE=openai_directory`.
+
+## Test before submission
+
+Use a dedicated test computer or disposable desktop profile. Separate a local
+marketplace test from a public directory update. For a local test, unpack the
+ZIP into `chatcut-desktop/` under an empty marketplace root. Next to that
+folder, create `.agents/plugins/marketplace.json` containing
+
+```json
+{
+  "name": "chatcut-qa",
+  "interface": { "displayName": "ChatCut QA" },
+  "plugins": [{
+    "name": "chatcut-desktop",
+    "source": { "source": "local", "path": "./chatcut-desktop" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+    "category": "Creativity"
+  }]
+}
+```
+
+Use `codex plugin marketplace add <absolute-marketplace-root>` in the test
+profile. Open the local source in the [ChatGPT desktop Plugins directory](https://developers.openai.com/plugins/build/plugins),
+install ChatCut and record the listing and **Set up**. Keep the local catalog
+outside the submission ZIP.
+
+1. Start each of the three prompts from a fresh profile with ChatCut Desktop
+   absent. Try both attached footage and a missing file. Capture the actual
+   explanation, permission prompt, install, first launch, sign-in and return to
+   chat. The task should survive setup without a second creative brief.
+2. Verify a live `chatcut_desktop.get_active_project` returns
+   `surface: "desktop"`. A null project is valid. Record sign-in separately.
+   If new tools need a reload, record where the handoff occurred. Verify the
+   requested edit against real footage in the editor. Use approved test media
+   and obtain separate authorization for cloud uploads or paid generation.
+3. Repeat with an older directory install, the Git Web plugin and a manual
+   hosted registration. Check for a warning before switching, preserved Web
+   projects, a single working local target, no Web OAuth prompt or silent
+   fallback, and untouched unrelated integrations. Test explicit opt-out,
+   denied permissions, an inactive app, interrupted sign-in and stale tools.
+4. Repeat after uninstalling only the app, keeping the Desktop registration
+   and synchronized editing skills. With a private npm registry that requires
+   authentication, verify that all three starters still use the official
+   installer without a package lookup or npm sign-in. Test the normal setup
+   button and the path that postpones setup.
+5. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
+   Linux x64 installer instructions. Record exactly which platforms ran.
+
+## Release
+
+Check the existing dashboard entry for a pending review and the last uploaded
+version. Increment the Desktop manifest version for a new upload. Follow the
+[submission instructions](https://developers.openai.com/plugins/deploy/submission)
+and [plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines)
+after approval to submit. Local checks cannot establish dashboard eligibility,
+review status or publication. If the portal rejects the desktop-only field,
+confirm access with OpenAI. Bundling a local MCP server requires separate approval.
