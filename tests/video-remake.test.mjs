@@ -84,3 +84,23 @@ test("top-level plugin basics, desktop connect skills, and video-gen route remak
     assert.match(videoGen, /read `video-remake` first and use `submit_video_remake`/, `${host} video-gen`);
   }
 });
+
+test("Seedance 2.5 references route real-person/face swaps to submit_video_remake instead of raw taskMode edit", async () => {
+  for (const refPath of [
+    "codex/skills/video-gen/references/seedance25.md",
+    "antigravity/skills/video-gen/references/seedance25.md",
+    "claude/skills/video-gen/references/seedance25.md",
+    "grok/skills/video-gen/references/seedance25.md",
+    "cursor/skills/video-gen/references/seedance25.md",
+    "kimi/skills/video-gen/references/seedance25.md",
+    "qwen/skills/video-gen/references/seedance25.md",
+    "workbuddy/skills/video-gen/references/seedance25.md",
+    "qwen-assistant/chatcut-ai-video-remake/references/video-gen/references/seedance25.md",
+  ]) {
+    const text = await read(refPath);
+    assert.match(text, /Real-person \/ face replacement:/, refPath);
+    assert.match(text, /submit_video_remake/, refPath);
+    assert.match(text, /detect_people/, refPath);
+    assert.doesNotMatch(text, /Change only <specific object, person, region, or sound>/, refPath);
+  }
+});
