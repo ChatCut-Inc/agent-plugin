@@ -46,6 +46,8 @@ The request shape and prompt determine the task:
 
 The upstream model classifies edit and extend intent from the prompt. Use explicit wording such as "Edit @Video1...", "Replace...", "Remove...", "Extend @Video1 forward...", or "Continue @Video1...". Do not accidentally use edit/extend language for a semantic reference-only request.
 
+**Real-person / face replacement:** Do **not** use raw `submit_video` `taskMode: "edit"` to replace a visible real person or face in a source video. Raw Seedance edit leaves uncovered source faces locked (often changing only clothing or props while keeping the original face). Read `video-remake` and use `submit_video_remake` instead — for in-place swaps (`mode: "object-swap"`), run `detect_people` first and pass `plan.targets[].people` (plus `peopleAnalysisId` on Web) so ChatCut applies head-covering before generation, or use `mode: "motion-transfer"` when redrawing the whole frame.
+
 For edits, Seedance locks ratio and duration to the source. `submit_video` sends `ratio: "adaptive"` and `duration: -1`; edit sources must be 4-30s. For extensions it sends adaptive ratio and the requested `durationSeconds`. Both paths default to MOV and always create a new generated asset; the original is unchanged.
 
 ## Prompt Rewriting Contract
@@ -69,6 +71,8 @@ For text-only generation, state the subject, setting, main event, visible style 
 For product or process prompts, express each step as initial state, one concrete operation, and observable end state. For transfers, pickups, or placements, state the single item's ownership after each change. Anchor spatial relationships to stable objects such as a counter, table, doorway, or vehicle rather than relying only on screen-left or screen-right.
 
 ### Edit
+
+For replacing a visible real person or face in `@Video1`, stop and switch to `video-remake` / `submit_video_remake` (`mode: "object-swap"` + `detect_people` head-covering, or `mode: "motion-transfer"`) instead of raw `taskMode: "edit"`.
 
 Treat `@Video1` as the sole edit master. State the exact object, region, or sound to change; the requested replacement, removal, or adjustment; and what remains unchanged. Preserve the source scene, camera, movement, timing, occlusion, event order, and all unspecified visible elements. For a moving-subject replacement, require the new subject to occupy the original subject's appearance time, movement path, speed, and occlusion positions, and state that the original no longer appears. Do not rewrite an edit as a new generation.
 
@@ -140,10 +144,12 @@ Keep <identity, count, visible attributes, prop ownership, setting layout, camer
 
 ### Video Edit
 
+Use this pattern for non-face edits (props, wardrobe, lighting, backgrounds, non-human subjects, or sound). For replacing a visible real person or face, use `video-remake` / `submit_video_remake` instead.
+
 ```text
 Edit @Video1. It is the sole edit master and supplies the original setting, camera, camera movement, action timing, occlusion, and event order.
 
-Change only <specific object, person, region, or sound> to <requested result>.
+Change only <specific object, clothing/prop, region, or sound> to <requested result>.
 @Image1 defines only <replacement subject or object attributes>; do not use <unwanted image content>.
 
 <Replacement subject> occupies the original subject's appearance times, movement path, speed, and occlusion positions. The original <subject> no longer appears.
