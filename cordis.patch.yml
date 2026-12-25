@@ -1,0 +1,27 @@
+# ChatCut Desktop plugin bundle patch for DeepSeek Harness (dsh).
+# Mounts two official in-box DSH plugins with zero third-party runtime dependencies:
+#   1. @deepseek-ai/dsh-mcp-client -> bridges directly to local ChatCut Desktop MCP
+#      (`mcp__chatcut_desktop__*`), with instant graceful degraded-mode guidance
+#      when Desktop is not yet installed or opened.
+#   2. @deepseek-ai/dsh-skill-filesystem -> loads ChatCut's bundled Desktop editing
+#      and onboarding skill without duplicating user/project skill roots.
+- insert:
+    - id: chatcut-desktop-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: chatcut_desktop
+        transport: stdio
+        command: node
+        args:
+          - !!js "(() => { const raw = new URL('node_modules/chatcut-agent-plugin/dsh/scripts/mcp-launch.mjs', baseUrl).pathname; let p = raw; try { p = decodeURIComponent(raw); } catch {} return /^\\/[A-Za-z]:/.test(p) ? p.slice(1) : p; })()"
+        env:
+          CHATCUT_MCP_CLIENT: dsh
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+    - id: chatcut-desktop-skills
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: chatcut-desktop
+        includeDefaultRoots: false
+        bundledSkillDir: !!js "(() => { const raw = new URL('node_modules/chatcut-agent-plugin/dsh/skills', baseUrl).pathname; let p = raw; try { p = decodeURIComponent(raw); } catch {} return /^\\/[A-Za-z]:/.test(p) ? p.slice(1) : p; })()"
