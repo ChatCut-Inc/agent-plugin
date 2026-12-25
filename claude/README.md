@@ -7,13 +7,23 @@ the ChatCut editor, so you can review and adjust the work yourself.
 
 ## Requirements and setup
 
-You need a ChatCut account and access to the project you want to edit. Connect
-your account through the host's ChatCut MCP authentication flow. The host manages
-OAuth; plugin skills and helper scripts do not read your existing account
-credentials from local files or environment variables.
+By default, this plugin connects to local **ChatCut Desktop** through its bundled
+stdio `chatcut_desktop` bridge (`scripts/mcp-launch.mjs`), keeping your source
+footage local with zero raw uploads. If ChatCut Desktop is not installed yet,
+the bridge starts in degraded onboarding mode (`chatcut_desktop_status` and
+`chatcut_setup_guide`) and guides you through installing the official Desktop
+app on macOS 13+, Windows 10+ x64, or Linux x64 (glibc) without forcing a Cloud
+Web OAuth flow.
+
+If you explicitly want to continue editing an existing **ChatCut Web** project,
+you can opt in by registering the hosted MCP server (`https://api.chatcut.io/api/external-mcp/mcp`)
+at user scope and authenticating through Claude Code's OAuth flow. Plugin skills
+and helper scripts never read your existing account credentials from local files
+or environment variables.
 
 For Claude Code installation and authentication, see the
-[setup guide](https://chatcut.io/claude).
+[Desktop setup guide](https://chatcut.io/desktop) or
+[Claude setup guide](https://chatcut.io/claude).
 
 ## Try it
 
@@ -28,13 +38,17 @@ host's confirmation before approving a paid operation.
 
 ## What the plugin runs and sends
 
-The plugin includes workflow skills and one remote MCP server at
-`https://api.chatcut.io/api/external-mcp/mcp`. Tool calls send the project
+The plugin includes workflow skills and one local stdio MCP bridge
+(`chatcut_desktop`) that spawns your locally installed ChatCut Desktop MCP
+launcher when present, or runs locally in degraded onboarding mode when Desktop
+is not yet installed. Source media stays on your computer in Desktop mode.
+
+If you explicitly opt into a hosted ChatCut Web MCP server at
+`https://api.chatcut.io/api/external-mcp/mcp`, tool calls send the project
 instructions and content needed for the requested operation to ChatCut. Imported
 media, transcripts, generated assets, and edits can become part of your ChatCut
 project. Generation, translation, and transcription are processed through
-ChatCut's service. Requests to that server carry static headers naming the
-client, editor surface, and plugin version.
+ChatCut's service.
 
 Video and audio exports render in your open ChatCut editor tab and download
 through that browser. To deliver the file, the agent looks for it by name in

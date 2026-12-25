@@ -12,7 +12,7 @@
   <a href="https://glama.ai/mcp/connectors/io.chatcut/chatcut"><img src="https://glama.ai/mcp/connectors/io.chatcut/chatcut/badges/score.svg" alt="ChatCut MCP server on Glama"></a>
 </p>
 
-**ChatCut is an AI video editor for agents: an MCP server and plugin that lets Codex, ChatGPT, Claude Code, Cursor, Grok Bot, Gemini CLI, Google Antigravity, Kimi Work, WorkBuddy, Doubao Work and Qwen Work edit your own footage, add captions and subtitles, remove silences and filler words, create motion graphics, generate video, voiceovers and music, and export an editable timeline.**
+**ChatCut is an AI video editor for agents: an MCP server and plugin that lets Codex, ChatGPT, Claude Code, DeepSeek Harness (DSH), Cursor, Grok Bot, Gemini CLI, Google Antigravity, Kimi Work, WorkBuddy, Doubao Work and Qwen Work edit your own footage, add captions and subtitles, remove silences and filler words, create motion graphics, generate video, voiceovers and music, and export an editable timeline.**
 
 <div align="center">
 
@@ -53,7 +53,8 @@ ChatCut's plugin (MCP) works with ChatCut Desktop on your computer (recommended;
 | --- | --- | --- |
 | Codex | `Read ChatCut.io/desktop to install ChatCut` | [Codex guide](https://chatcut.io/chatgpt-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
 | ChatGPT | `Read ChatCut.io/desktop to install ChatCut` in the desktop app, or open **Plugins** in the sidebar, search for **ChatCut** and select **Install** | [ChatGPT guide](https://chatcut.io/chatgpt-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
-| Claude Code | `Read ChatCut.io/desktop to install ChatCut` | [Claude Code guide](https://chatcut.io/claude-code-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
+| Claude Code | `Read ChatCut.io/desktop to install ChatCut`, or `claude plugin marketplace add https://github.com/ChatCut-Inc/agent-plugin.git#main` then `claude plugin install chatcut@chatcut-inc` (defaults to local ChatCut Desktop MCP) | [Claude Code guide](https://chatcut.io/claude-code-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
+| DeepSeek Harness (DSH) | Search **ChatCut** (`ChatCut-Inc/agent-plugin`) in `dsh-market` for one-click install, or run `dsh plugin --profile web add github:ChatCut-Inc/agent-plugin` (connects to local ChatCut Desktop MCP) | [DeepSeek Harness guide](./dsh/README.md) |
 | Cursor | Add ChatCut's MCP server to `~/.cursor/mcp.json` and sign in | [Cursor guide](#web-setup) |
 | Grok Bot | `Read ChatCut.io/grok to connect the ChatCut app` | [Grok Bot guide](https://chatcut.io/grok-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
 | Gemini CLI | `gemini extensions install https://github.com/ChatCut-Inc/agent-plugin` | [Gemini CLI guide](#web-setup) |
@@ -85,16 +86,28 @@ Google Antigravity can also install the Desktop package directly. Then ask “In
 agy plugin install https://github.com/ChatCut-Inc/agent-plugin/tree/main/antigravity-desktop
 ```
 
-### Web setup
+DeepSeek Harness (`dsh`) can install the Desktop bundle directly from `dsh-market` or via CLI (no build scripts or frontend rebuild required; see the [DeepSeek Harness guide](./dsh/README.md)):
 
-Web projects and their media aren't migrated to Desktop, and connecting Desktop to the same agent may replace its hosted connection.
+```sh
+dsh plugin --profile web add github:ChatCut-Inc/agent-plugin
+```
 
-Claude Code (`claude mcp login` needs Claude Code 2.1.210 or newer; [full guide](https://chatcut.io/web-plugin/claude?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin), [agent-executable copy](./docs/claude-code-web-install.md)):
+Claude Code can install the Desktop-first plugin from the ChatCut marketplace (defaults to local `chatcut_desktop` stdio MCP instead of Cloud Web OAuth):
 
 ```sh
 claude plugin marketplace add https://github.com/ChatCut-Inc/agent-plugin.git#main
 claude plugin install chatcut@chatcut-inc
-claude mcp login plugin:chatcut:chatcut
+```
+
+### Web setup
+
+Web projects and their media aren't migrated to Desktop, and connecting Desktop to the same agent may replace its hosted connection.
+
+Claude Code (optional hosted Web server; `claude mcp login` needs Claude Code 2.1.210 or newer; [full guide](https://chatcut.io/web-plugin/claude?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin), [agent-executable copy](./docs/claude-code-web-install.md)):
+
+```sh
+claude mcp add-json --scope user chatcut '{"type":"http","url":"https://api.chatcut.io/api/external-mcp/mcp","oauth_resource":"https://api.chatcut.io/api/external-mcp/mcp","headers":{"x-chatcut-mcp-client":"claude_code","x-chatcut-mcp-surface":"embedded-preview"}}'
+claude mcp login chatcut
 ```
 
 Codex CLI (in the Codex desktop app, use its bundled Codex CLI; [full guide](https://chatcut.io/web-plugin/chatgpt?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin)):

@@ -10,7 +10,6 @@ const readJson = async (path) =>
 const hosts = [
   ["antigravity", "antigravity/plugin.json", "antigravity/mcp_config.json", "headers"],
   ["codex", "codex/.codex-plugin/plugin.json", "codex/.mcp.json", "http_headers"],
-  ["claude", "claude/.claude-plugin/plugin.json", "claude/.claude-plugin/plugin.json", "headers"],
   ["grok", "grok/.cursor-plugin/plugin.json", "grok/mcp.json", "headers"],
   ["cursor", "cursor/.cursor-plugin/plugin.json", "cursor/mcp.json", "headers"],
   ["kimi", "kimi/kimi.plugin.json", "kimi/.mcp.json", "http_headers"],

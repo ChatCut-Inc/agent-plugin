@@ -1,8 +1,8 @@
 {
   "name": "chatcut",
   "displayName": "ChatCut",
-  "version": "1.11.5",
-  "description": "Edit videos with AI in ChatCut from your agent: install ChatCut Desktop, cut footage, add captions, clean up talking-head recordings, recreate viral videos with your own footage, and keep editing existing ChatCut Web projects.",
+  "version": "1.12.0",
+  "description": "Edit videos with AI in local ChatCut Desktop from Claude Code: install or connect ChatCut Desktop over local MCP, cut footage, add captions, clean up talking-head recordings, create motion graphics, and recreate viral videos on an editable timeline.",
   "author": {
     "name": "ChatCut",
     "email": "dev@chatcut.io",
@@ -39,15 +39,14 @@
     "timeline"
   ],
   "mcpServers": {
-    "chatcut": {
-      "type": "http",
-      "url": "https://api.chatcut.io/api/external-mcp/mcp",
-      "oauth_resource": "https://api.chatcut.io/api/external-mcp/mcp",
-      "headers": {
-        "x-chatcut-mcp-client": "claude_code",
-        "x-chatcut-mcp-surface": "embedded-preview",
-        "x-chatcut-plugin-version": "1.11.5",
-        "x-chatcut-install-source": "official_plugin"
+    "chatcut_desktop": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/mcp-launch.mjs"
+      ],
+      "env": {
+        "CHATCUT_MCP_CLIENT": "claude_code"
       }
     }
   },
