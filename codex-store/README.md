@@ -13,7 +13,7 @@ From the repository root with Node.js and Info-ZIP installed, run
 ```sh
 node --test tests/*.test.mjs
 node codex-store/build.mjs
-unzip -l dist/codex-store/chatcut-desktop-1.12.2.zip
+unzip -l dist/codex-store/chatcut-desktop-1.12.3.zip
 ```
 
 The builder prints the archive path and SHA-256. Use `--no-zip` to stage only
@@ -61,9 +61,18 @@ outside the submission ZIP.
 2. Verify a live `chatcut_desktop.get_active_project` returns
    `surface: "desktop"`. A null project is valid. Record sign-in separately.
    If new tools need a reload, record where the handoff occurred. Verify the
-   requested edit against real footage in the editor. Use approved test media
+   requested edit against real footage in the editor. On Windows, check the
+   Start menu guidance before installation and open the app at sign-in if
+   needed. With Codex registered but stale tools, verify the copyable handoff
+   in a new local chat. A failed registration needs attention in Desktop. Use approved test media
    and obtain separate authorization for cloud uploads or paid generation.
-3. Repeat with an older directory install, the Git Web plugin and a manual
+3. With no Desktop app, try a normal edit with an already authorized Web
+   connection. Verify a read on the existing server, the Web result and editor
+   link before an optional Desktop offer. Check an empty project list as well.
+   Expect no installer, new OAuth flow or unapproved upload. Repeat with missing
+   or expired Web tools, a closed Desktop app, and a local-only request. None
+   qualifies for automatic Web use. For an explicit Desktop switch, repeat
+   with an older directory install, the Git Web plugin and a manual
    hosted registration. Check for a warning before switching, preserved Web
    projects, a single working local target, no Web OAuth prompt or silent
    fallback, and untouched unrelated integrations. Test explicit opt-out,

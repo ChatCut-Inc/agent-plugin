@@ -79,13 +79,31 @@ test("Set up and all three original creative starters use the same local onboard
   assert.match(skill, /get_active_project/);
   assert.match(skill, /surface: "desktop"/);
   assert.match(skill, /signedIn: false/);
-  assert.match(skill, /Never fall back to Web/);
+  assert.match(skill, /Default to Desktop/);
   assert.match(skill, /without a separate confirmation round/);
   assert.match(skill, /approval to run this specific command outside the sandbox/);
   assert.match(skill, /Retry the local read in this chat/);
   assert.match(skill, /original request verbatim/);
   assert.match(skill, /https:\/\/chatcut.io\/install.sh \| CHATCUT_INSTALL_SOURCE=openai_directory sh/);
   assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
+});
+
+test("an existing Web session can finish an edit only after both checks, before any install offer", () => {
+  const [routing, rest] = skill.split("### When this chat already has ChatCut Web");
+  const [web, recovery] = rest.split("### Desktop setup and recovery");
+  assert.match(routing, /explicit Desktop request.*local-only work.*skip the Web check/);
+  assert.match(routing, /check for the app on the intended computer/);
+  assert.match(routing, /denied access cannot establish absence/);
+  assert.match(web, /only when Desktop is confirmed absent.*already exposes hosted/);
+  assert.match(web, /`chatcut\.list_projects` with `\{\}` once/);
+  assert.match(web, /successful authenticated read, including an empty list/);
+  assert.match(web, /Never add a hosted server, start Web authorization/);
+  assert.match(web, /consent before uploading.*approval before paid work/);
+  assert.match(web, /finish this task there[\s\S]+Give the verified result and editor link first.*desktop\?source=openai_directory/);
+  assert.match(web, /Skip the offer if the user declined/);
+  assert.doesNotMatch(web, /install\.(sh|ps1)|chatcut_desktop\./);
+  assert.match(recovery, /Never fall back to Web because Desktop is closed, registration failed/);
+  assert.doesNotMatch(skill, /Never fall back to Web on an error, missing tools/);
 });
 
 test("warn before opening an installed app and preserve the task across setup interruptions", () => {
@@ -97,17 +115,19 @@ test("warn before opening an installed app and preserve the task across setup in
   assert.match(setup, /If the download fails, keep the task and offer the \[official download\]\(https:\/\/chatcut\.io\/desktop\)/);
   assert.match(setup, /Do not substitute a cached installer/);
   assert.match(setup, /omit `signedIn`.*check account status in Desktop/);
-  assert.match(setup, /After registration, try `chatcut_desktop.get_active_project`/);
-  const [retry, handoff] = setup.split("Only if registration succeeded");
+  assert.match(setup, /open ChatCut from the Start menu[\s\S]+install\.ps1/);
+  assert.match(setup, /After launch, even if setup timed out or skipped registration, try `chatcut_desktop.get_active_project`/);
+  assert.match(setup, /A new chat cannot fix a missing registration/);
+  const [retry, handoff] = setup.split("If registration succeeded (`codex: connected`)");
   assert.match(retry, /Retry the local read in this chat/);
-  assert.match(handoff, /Start a new chat on this computer/);
+  assert.match(handoff, /Start a new chat on this computer in Codex or ChatGPT to refresh the tools/);
   assert.match(handoff, /original request verbatim/);
   assert.match(handoff, /Omit credentials and sign-in links/);
 });
 
 test("a stale launcher and editing skills cannot make npm a prerequisite for Desktop setup", () => {
   const [setup, editing] = skill.split("## Continue the task");
-  assert.match(setup, /Verify Desktop before loading any editing skill/);
+  assert.match(setup, /Verify Desktop before loading any local editing skill/);
   assert.match(setup, /If the app is absent, go directly to the official installer/);
   assert.match(setup, /Do not use npm, `npx` or a package registry/);
   assert.doesNotMatch(setup, /@chatcut\/cli|npm (?:login|exec|install)|chatcut-(?:talking-head-guide|create-motion-graphics|audio)/);
