@@ -99,7 +99,7 @@ test("an existing Web session can finish an edit only after both checks, before 
   assert.match(web, /successful authenticated read, including an empty list/);
   assert.match(web, /Never add a hosted server, start Web authorization/);
   assert.match(web, /consent before uploading.*approval before paid work/);
-  assert.match(web, /finish this task there[\s\S]+Only after delivering the result.*desktop\?source=openai_directory/);
+  assert.match(web, /finish this task there[\s\S]+Give the verified result and editor link first.*desktop\?source=openai_directory/);
   assert.match(web, /Skip the offer if the user declined/);
   assert.doesNotMatch(web, /install\.(sh|ps1)|chatcut_desktop\./);
   assert.match(recovery, /Never fall back to Web because Desktop is closed, registration failed/);

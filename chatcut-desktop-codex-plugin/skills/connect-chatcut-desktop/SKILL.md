@@ -9,7 +9,7 @@ Use this guide first for all three starters, even without an attachment. Reply i
 
 ## Choose the connection before editing
 
-- Honor the user's choice. Existing Web projects and media stay in Web. If the target is unclear, clarify whether to continue there or start a separate Desktop project. For an explicit Desktop request, **Set up**, local-only work or a ban on cloud use, skip the Web check.
+- Honor the user's choice. Existing Web projects and media stay in Web. If the user explicitly chooses Web, stay on Web and skip Desktop setup. If the target is unclear, clarify whether to continue there or start a separate Desktop project. For an explicit Desktop request, **Set up**, local-only work or a ban on cloud use, skip the Web check.
 - Default to Desktop. Discover `chatcut_desktop` tools in this chat, including deferred tools. Call `get_active_project` with no arguments if available. Only a successful response with `surface: "desktop"` verifies Desktop. A null `projectId` is fine. Reuse a working connection even if the editor window is closed.
 - If the local read fails or is unavailable, keep the error and check for the app on the intended computer. On macOS check system and user Applications for `ChatCut.app`. On Windows check installed apps, the user's Programs folders (`ChatCut` and `chatcut-desktop`) and Program Files for `ChatCut.exe`. On Linux check the ChatCut installation under `$XDG_DATA_HOME` or `~/.local/share`. Include any known custom location. A missing tool, stale launcher, old skills, a sandbox or denied access cannot establish absence.
 
@@ -19,11 +19,11 @@ For an editing task, use this exception **only when Desktop is confirmed absent*
 
 On success, tell the user briefly that you are continuing in ChatCut Web and **finish this task there** using the available hosted tools and their schemas. Skip Desktop setup and local skills. Keep the intended project, ask for missing media only once, and get consent before uploading any local files. Get a current quote and approval before paid work. Verify the result in Web and share the returned editor link when available. If a required operation is unavailable or fails, explain the gap and preserve the work. Do not silently switch, upload or install anything.
 
-Only after delivering the result, offer one optional line, for example, “For your next edit, [install ChatCut Desktop](https://chatcut.io/desktop?source=openai_directory) to work directly with local footage without uploading it first.” Skip the offer if the user declined installation. Stop here unless they ask to switch.
+**Final reply for a completed Web task:** Give the verified result and editor link first. End the same reply with this one-line invitation in the user's language, keeping the link: “For your next edit, you can [install ChatCut Desktop](https://chatcut.io/desktop?source=openai_directory) to work with local footage without uploading it first.” Skip the offer if the user declined installation. Never interrupt an unfinished task with this offer or install without a request.
 
 ### Desktop setup and recovery
 
-If the Web check does not apply or fails, stay on the Desktop path. Never fall back to Web because Desktop is closed, registration failed, access is uncertain or installation was declined. For a user who specifically chose Web, report the Web issue and keep their choice.
+For a new user or an unsuccessful Web check, stay on the Desktop path unless the user chose Web. Never fall back to Web because Desktop is closed, registration failed, access is uncertain or installation was declined. If installation is declined, keep the request and stop before downloading.
 
 - If a Web connection is present, warn the user before opening, installing or reconnecting Desktop. This can disable the Web connection or remove a separately installed ChatCut Web plugin from this agent. Web projects and media stay in Web. If the user wants to keep Web unchanged, stop before switching.
 - If installed but closed, open ChatCut Desktop normally and retry. If installed and running, check for unfinished setup, disabled integration, stale tools or failed registration. If you cannot inspect the computer, clarify the installation state first. If the app is absent, go directly to the official installer below, even if a launcher is registered.
