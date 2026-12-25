@@ -49,8 +49,8 @@ test("WorkBuddy and Qwen manifests and WorkBuddy agent register top-level video-
 
   const agent = await read("workbuddy/agents/chatcut-video-editor.md");
   assert.match(agent, /^skills:[\s\S]*?- video-remake/m);
-  assert.match(agent, /Viral Video Cloner/);
-  assert.match(agent, /submit_video_remake/);
+  // The remake routing is in the WorkBuddy editing guide the connector serves.
+  assert.match(agent, /chatcut:\/\/editing-guide/);
 });
 
 test("top-level plugin basics, desktop connect skills, and video-gen route remakes to video-remake / chatcut-viral-video-cloner", async () => {
