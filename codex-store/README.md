@@ -29,6 +29,20 @@ registration and skill synchronization. The package includes no MCP server,
 OAuth setup, app, hook, installer binary or npm bridge. The official installer
 uses `CHATCUT_INSTALL_SOURCE=openai_directory`.
 
+## Where setup lives
+
+The onboarding skill reads the [official guide](https://chatcut.io/desktop?source=openai_directory)
+for connection selection, setup, recovery and continuation. Edit those instructions
+in `chatcut-landing/src/data/install-desktop-plugin.md`. The same source serves
+agents and the browser. Keep the source parameter on the request. The static
+`/desktop.md` export lacks the store-specific attribution.
+
+Before submitting a package that depends on a new guide, verify the public
+URL returns the full version tested with the ZIP, including the existing Web
+path, recovery and step 5. Test a truncated response and an unavailable guide.
+The agent should preserve the task without inventing a command. Check that a
+verified connection can continue editing without fetching setup instructions again.
+
 ## Test before submission
 
 Use a dedicated test computer or disposable desktop profile. Separate a local
