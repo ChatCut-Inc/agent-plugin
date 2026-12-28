@@ -18,6 +18,7 @@ description: 在 WorkBuddy 中直接编写、修改并向 ChatCut Desktop 时间
 1. 动手前先读目标时间线的分辨率、帧率、预定入点/时长、主讲人安全区和周边字幕位置，避免字卡遮挡人脸或底部字幕。
 2. 先定好视觉层级、核心文案、定格构图、入场/强调/退场节奏和可编辑参数（如主标题、副标题、主题色、数值），再写代码。
 3. **ChatCut 校验器强制要求**：
+   - 调用 `useCurrentFrame()` 时通过 `useVideoConfig()` 读取 `fps`，用 `frame / fps` 计算秒数。在导入的 `properties` 中声明每个引用的可编辑属性。
    - 根容器禁止使用 `AbsoluteFill`，请使用按画布自适应缩放的根 `div`；
    - 禁止在顶层声明名为 `scale` 的局部变量（运行时保留名），请改用 `uiScale`、`boxScale` 等具名变量。
 4. 叠加完成后通过 `read_project` 核对轨道与帧区间，并在支持时渲染预览帧或引导用户在 ChatCut 桌面端实时回放核验。
