@@ -1,12 +1,12 @@
 {
   "name": "chatcut-video-editor-web",
-  "displayName": "ChatCut 视频剪辑师",
-  "displayNameEn": "ChatCut Video Editor",
-  "displayNameCn": "ChatCut 视频剪辑师",
-  "version": "2.0.4",
-  "description": "一站式完成口播精剪、MG 动画和产品 / App 宣传片，支持 AI 视频、图片、音乐与配音生成，并可在网页编辑器中随时继续调整。",
-  "descriptionEn": "Create talking-head videos, motion graphics and product promos in ChatCut, with AI media generation and an editable multitrack timeline.",
-  "descriptionZh": "一站式完成口播精剪、MG 动画和产品 / App 宣传片，支持 AI 视频、图片、音乐与配音生成，并可在网页编辑器中随时继续调整。",
+  "displayName": "ChatCut 桌面视频剪辑师",
+  "displayNameEn": "ChatCut Desktop Video Editor",
+  "displayNameCn": "ChatCut 桌面视频剪辑师",
+  "version": "2.1.0",
+  "description": "在这台电脑的 ChatCut 桌面端剪辑本地素材，制作口播、字幕、MG 动画和产品宣传片，保留可继续调整的多轨时间线。",
+  "descriptionEn": "Edit local footage, caption talking-head videos and create motion graphics and product promos on an editable timeline in ChatCut Desktop on this computer.",
+  "descriptionZh": "在这台电脑的 ChatCut 桌面端剪辑本地素材，制作口播、字幕、MG 动画和产品宣传片，保留可继续调整的多轨时间线。",
   "author": {
     "name": "ChatCut",
     "url": "https://chatcut.io"
@@ -20,7 +20,7 @@
     "motion-graphics",
     "voiceover",
     "chatcut",
-    "web"
+    "desktop"
   ],
   "skills": [
     "./skills/talking-head-guide",

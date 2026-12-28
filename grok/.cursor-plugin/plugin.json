@@ -1,8 +1,8 @@
 {
   "name": "chatcut",
-  "displayName": "ChatCut",
-  "version": "1.10.21",
-  "description": "Edit videos in ChatCut from Grok Bot: cut footage, add captions and subtitles, clean up talking-head recordings, add motion graphics and generated media, and export editable timelines.",
+  "displayName": "ChatCut Web",
+  "version": "1.10.22",
+  "description": "Edit videos in ChatCut Web from Grok Bot on a phone or cloud computer. Sign in, add captions and motion graphics, and export an editable timeline.",
   "minClientVersions": {
     "cursor": "never"
   },

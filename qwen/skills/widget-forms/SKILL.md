@@ -1,6 +1,6 @@
 ---
 name: "创作偏好"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "widget-forms"
 name_zh: "创作偏好"
 description: "确认视频方向、风格与必要的创作偏好。"

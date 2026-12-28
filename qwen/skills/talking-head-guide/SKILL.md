@@ -1,6 +1,6 @@
 ---
 name: "口播精剪"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "talking-head-guide"
 name_zh: "口播精剪"
 description: "优化口播、课程与访谈的内容和节奏。"
@@ -21,7 +21,7 @@ argument-hint: "创意精剪这段口播，优化叙事节奏，并按需添加�
 
 ### When source media is missing
 
-Use `asset-import` for a user-selected conversation attachment or local file. Users can also upload directly into the ChatCut web editor; continue from its registered asset rather than uploading twice. Follow `chatcut-plugin-basics` to open the returned editor link before nontrivial edits.
+Use `asset-import` for selected local footage. Confirm imported media and transcription readiness before editing.
 
 Independent treatments that can be applied to speech-led videos. Pick the ones that match what the user wants — not all are needed every time.
 
@@ -30,7 +30,7 @@ Independent treatments that can be applied to speech-led videos. Pick the ones t
 - **B-roll** (industry term — keep as "B-roll" in any language, do not translate) — cover jump cuts or visualize what's being said
 - **Background music** (中文 **背景音乐**) — set mood and smooth micro-gaps
 - **Captions** (中文 **字幕**) — on-screen text for accessibility
-- **AI Voice Isolation** (中文 **AI 人声隔离**) — clean or isolate spoken human voice with DeepFilterNet3, picture untouched. Use the corresponding tool only if the current hosted tool manifest exposes it; otherwise state that this capability is unavailable in this connection.
+- **AI Voice Isolation** (中文 **AI 人声隔离**) — clean or isolate spoken human voice with DeepFilterNet3, picture untouched. Use the corresponding tool only if the current Desktop tool manifest exposes it; otherwise state that this capability is unavailable in this connection.
 
 > 用户语言为中文时，在 widget options / choices options / 对话文案里**严格使用上面括号里的产品术语**——别自己再翻译一遍，会跟产品其它地方对不上。
 
@@ -261,12 +261,12 @@ For A-roll editing scenarios other than cleanup — including highlight extracti
 
 Use this flow for any A-roll task driven by transcript meaning.
 
-If the user asks to preview the whole requested edit before it is applied, do not run `clean_script` first because it writes immediately and has no preview parameter. Call `read_script({ showSilence: true })`, stage fixed-filler strikes, semantic edits, and pause edits in the full returned `timelineMd`, then call `apply_script({ timelineMd: editedText, preview: true })`. Encode pause compression as `[silence=Xs→Ys]` with the Unicode `→`; a bare change to `[silence=Ys]` is not the cross-surface rewrite syntax and Web will not apply it as compression. When a struck filler has retained silence on both sides, deleting it joins those durations: a 250ms cap is their combined retained total, not 250ms per side. For example, left `0.48s→0.25s` plus an unchanged right `0.13s` yields `0.38s`; allocate the two sides to total `0.25s` instead of expecting the planner to infer a global cap. If preview validates and the request already authorizes application, immediately call `apply_script` with the same full edited `timelineMd` and without preview; do not ask for another confirmation. If the user explicitly requested preview only, stop after the preview.
+If the user asks to preview the whole requested edit before it is applied, do not run `clean_script` first because it writes immediately and has no preview parameter. Call `read_script({ showSilence: true })`, stage fixed-filler strikes, semantic edits, and pause edits in the full returned `timelineMd`, then call `apply_script({ timelineMd: editedText, preview: true })`. Encode pause compression as `[silence=Xs→Ys]` with the Unicode `→`; a bare change to `[silence=Ys]` is not the cross-surface rewrite syntax and will not apply compression. When a struck filler has retained silence on both sides, deleting it joins those durations: a 250ms cap is their combined retained total, not 250ms per side. For example, left `0.48s→0.25s` plus an unchanged right `0.13s` yields `0.38s`; allocate the two sides to total `0.25s` instead of expecting the planner to infer a global cap. If preview validates and the request already authorizes application, immediately call `apply_script` with the same full edited `timelineMd` and without preview; do not ask for another confirmation. If the user explicitly requested preview only, stop after the preview.
 
 For edits that may be applied immediately, use the following flow:
 
-1. Call `read_script` and read its inline `timelineMd` and source-library
-   documents. These are tool-result strings, not files materialized in Qwen.
+1. Call `read_script` and read the returned timeline and source-library documents.
+   The examples below use inline `timelineMd`. Follow the live Desktop schema if it returns workspace files instead.
    Do not plan the complete semantic edit from a pre-clean read if mechanical
    cleanup will run first.
 2. Outside preview-only requests, use `clean_script` for supported fixed fillers

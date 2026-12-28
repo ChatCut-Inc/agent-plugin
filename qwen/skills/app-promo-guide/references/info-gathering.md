@@ -106,4 +106,4 @@ wait
 
 ## Register assets in the cloud project
 
-Read the asset-import skill before registering local or downloaded files. Use import_media to obtain the upload configuration and the included official upload helper to upload/register each selected file. Keep bounded concurrency and inspect each returned asset ID. Do not call Desktop push_asset with local paths. Use browse_assets to confirm assets are ready before asking the user to approve the selection.
+Follow `asset-import` to register local files and confirm their IDs in this project. Keep local source files available.

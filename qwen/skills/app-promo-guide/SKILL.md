@@ -7,7 +7,7 @@ description: "为软件产品、App 或网站制作宣传片，结合真实品�
 description_en: "Create a promo for a software product, app or website using verified brand assets, video, motion graphics, voiceover and music."
 argument-hint: "为这个产品制作一条宣传片，结合 AI 视频、MG、配音和音乐，保留可编辑版本。"
 user-invocable: "true"
-version: "2.0.4"
+version: "2.1.0"
 ---
 执行前先读取同套件 chatcut-plugin-basics 和 widget-forms，检查 ChatCut 连接器，确认目标项目并使用千问支持的提问方式。不能直接输出其他宿主的交互标签。
 
@@ -141,7 +141,7 @@ In preset mode, pass `<reference_assets>` directly into generation as URLs, thro
 - Brand elements - colors, fonts, border radius, spacing, button styles, etc. - **must be extracted from the user's page or provided by the user**. Do not invent them.
 - **The project's Design Style is where the brand lives.** Save it there in Phase 1 and read it back before writing MG code or generation prompts. Do not assume brand values are automatically injected into direct JSX authoring.
 - All generation calls, MG or video, must use the same brand specification.
-- For Web MG, follow create-motion-graphics to author JSX directly. Use confirmed brand elements and storyboard timing; do not call the built-in agent MG generator.
+- For Desktop MG, follow create-motion-graphics to author JSX directly. Use confirmed brand elements and storyboard timing; do not call the built-in agent MG generator.
 
 ### Asset rules
 

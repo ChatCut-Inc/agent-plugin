@@ -1,7 +1,5 @@
-# ChatCut 连接帮助
+# 连接本机 ChatCut
 
-在「扩展 → 连接器」开启市场中的 ChatCut，并通过 OAuth 登录自己的 ChatCut 账号。套件详情页也可从「数据连接」进入。已授权时复用现有授权。网页编辑器须使用同一账号。
-
-连接未恢复时可先整理脚本或剪辑方案，不声称已修改项目。素材缺失时先检查项目素材库；仅上传用户指定文件。鉴权失败时使用平台授权入口，权限不足时核对目标项目，写入超时先查询结果避免重复执行。
-
-本套件依赖市场 Server Key `ChatCut`，采用公网 Streamable HTTP + OAuth；不包含凭据、本地 MCP 进程或桌面安装器。
+1. 启动 [ChatCut 桌面端](https://chatcut.io/desktop)，在千问办公的连接器列表中查找 `chatcut_desktop`。套件和桌面端注册的连接可任选一个，连通后不用重复添加。
+2. 若未出现，按[千问办公的连接器说明](https://docs.qwenwork.cn/features/connectors)添加本地 stdio 连接器，使用本包的 [.mcp.json](.mcp.json)。核对命令并按千问提示授权。原市场连接器 `ChatCut` 仍服务于网页项目。
+3. 在千问中调用 `get_active_project`，返回 `surface: "desktop"` 即可开始。若无法发现工具，可让千问按[连接检查](references/connector-readiness.md)使用同机 CLI。

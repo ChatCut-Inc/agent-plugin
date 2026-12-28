@@ -1,6 +1,6 @@
 ---
 name: "视频翻译"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "video-translation"
 name_zh: "视频翻译"
 description: "翻译配音与字幕，制作多语言视频。"

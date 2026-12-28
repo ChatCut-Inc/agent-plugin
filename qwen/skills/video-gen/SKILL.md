@@ -1,6 +1,6 @@
 ---
 name: "生成视频素材"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "video-gen"
 name_zh: "生成视频素材"
 description: "按创作需求生成视频镜头。"

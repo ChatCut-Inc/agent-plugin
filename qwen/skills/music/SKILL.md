@@ -1,6 +1,6 @@
 ---
 name: "制作音乐"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "music"
 name_zh: "制作音乐"
 description: "为视频制作合适的背景音乐。"

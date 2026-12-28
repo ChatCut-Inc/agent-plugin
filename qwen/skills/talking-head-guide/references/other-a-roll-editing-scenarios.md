@@ -50,7 +50,7 @@ Rules:
 
 #### Building versions, highlights, and excerpts
 
-On Qwen Web, `read_script` returns inline documents, not local files. After editing, pass the full content to `apply_script({timelineMd: editedText})`; retain the original script scope and revision markers.
+Use the current Desktop `read_script` and `apply_script` schemas. Retain script scope and revision markers when editing the returned content.
 
 Highlight, short version, excerpt, hook, restructure, and making several versions are all transcript-content tasks: drive them through Script (`read_script` → edit the full inline `timelineMd` → `apply_script`), never by looking up timestamps and placing source clips manually.
 

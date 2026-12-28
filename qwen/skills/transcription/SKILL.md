@@ -1,10 +1,10 @@
 ---
 name: "转录与字幕"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "transcription"
 name_zh: "转录与字幕"
 description: "识别素材中的语音并制作字幕。"
-description_en: "Hosted ChatCut plugin sessions only (the `chatcut` MCP server). If the conversation is driving ChatCut Desktop (a `chatcut_desktop*` MCP server), load this skill only when the user explicitly chooses the plugin/web surface — desktop sessions otherwise ship their own instructions and tools. Use for ChatCut transcription, transcript readiness, captions, subtitles, transcript repair, filler removal, and speech-led editing setup."
+description_en: "Check Desktop transcript readiness, trigger speech recognition, prepare subtitles and repair transcripts."
 description_zh: "识别素材中的语音并制作字幕。"
 user-invocable: "false"
 displayName: "转录与字幕"

@@ -1,6 +1,6 @@
 ---
 name: "生成配音"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "voice"
 name_zh: "生成配音"
 description: "生成自然的旁白、配音与音效。"

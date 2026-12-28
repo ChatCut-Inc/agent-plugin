@@ -1,10 +1,10 @@
 ---
 name: "制作 MG 动画"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "create-motion-graphics"
 name_zh: "制作 MG 动画"
 description: "制作可编辑的文字、图形与信息动画。"
-description_en: "Use when 千问办公 uses the ChatCut plugin (chatcut MCP server) to add, create, hand-author, patch, or place Motion Graphic JSX assets. Covers reference browsing, direct inline JSX authoring, editable properties, asset binding, timeline placement, and composed verification."
+description_en: "Author and place editable JSX motion graphics on a local ChatCut Desktop timeline from Qwen Work."
 description_zh: "制作可编辑的文字、图形与信息动画。"
 user-invocable: "true"
 displayName: "制作 MG 动画"
@@ -17,11 +17,8 @@ argument-hint: "制作一条讲解 AI 如何改变视频剪辑的 MG 动画视�
 
 ## Plugin host and project
 
-Use the `chatcut` MCP server and the project ID from the user's editor URL or
-the plugin's project result. This plugin works with the Web editor, including
-local development URLs. Do not open ChatCut Desktop or use `chatcut_desktop`
-for a Web project. If `chatcut` tools are unavailable, report the connection
-failure; do not submit the task to the editor's native Agent as a substitute.
+Use `chatcut-plugin-basics` to confirm the local Desktop project and timeline first.
+Follow Desktop’s current `create-motion-graphics` instructions for the runtime and file format.
 
 ## Find MG references before designing
 
@@ -135,17 +132,17 @@ viewed reference. Keep STYLE evidence for appearance
 and cross-style FORM evidence for structure. If a selected reference fails,
 retry or report the missing evidence rather than claiming it was inspected.
 
-Use this skill when a ChatCut plugin task requires a Motion Graphic asset authored or patched as inline JSX. The built-in ChatCut Agent has its own `motion-graphic-gen` workflow; do not switch to it from this plugin task.
+Create editable motion graphics in the project workspace. Keep original source files available.
 
-千问办公 plugin Motion Graphics are direct-authored. Use `create_motion_graphic_from_code` for new JSX assets and `edit_asset` for existing MG JSX. This surface does not provide `submit_motion_graphic`; do not translate the request into a Gemini prompt or generation brief. If the direct-authoring tools are missing, stop and report the unavailable ChatCut plugin tools.
+Author local JSX, declare all editable properties and import with `push_asset` (type `motion-graphic`) or the equivalent operation exposed by `use_chatcut`. Verify the runtime and inputs before writing.
 
-Pass Motion Graphic source inline through the `chatcut` MCP tools. Do not stage code in the ChatCut repository, `ai-working/`, `/tmp`, a local HTTP server, generated code files, or guessed application paths when the tool accepts inline JSX directly.
+Pass the absolute source path as `filePath`. For `push_asset` use microseconds for duration and specify `name` for display. Preserve the source and any referenced files.
 
 ## Core Principles
 
 - Inspect project state when canvas size, fps, existing visual language, placement, or timeline conflicts are not already known.
 - Identify the required inputs in **Before You Code** before authoring JSX.
-- Create or update Motion Graphic assets through the available inline-code asset workflow; use current tool schemas for exact payload shapes.
+- Create or update Motion Graphic assets through the local source import workflow; use current tool schemas for exact payload shapes.
 - Place or move assets through the timeline editing workflow when the edit requires timeline placement.
 - Re-read project state and verify the visible frame after structural or visual changes.
 
@@ -214,7 +211,7 @@ Default to separate items when the design combines ordinary media with graphics:
 
 Plan layer order, target media rectangle, start/duration, and entrance timing before authoring. State in the MG brief/code scope which layers already exist outside the MG, so the reference's photo or paper is not generated again. Apply black-and-white/color/grain to the intended media item rather than accidentally affecting foreground text. Verify effect support on the actual playback/export surface; splitting layers does not by itself prove Web/Desktop parity.
 
-1. Reuse assets from `browse_assets` in the **current project**. Import only production files needed in the output into My Assets. Load `asset-import` and use its `import_media` session/upload helper. Registering project media does not publish it to the public resource library.
+1. Reuse assets from `browse_assets` in the current project. Follow `asset-import` for any additional production files.
 2. Place normal production media through `edit_item`, using the returned current-project asset IDs. The agent handles replacing example people, copy, and data with the current task's content. Do not use the reference's complete effect screenshot as a background.
 3. Embed media inside an MG only when its visual mechanism needs it, such as image-filled lettering or a tightly synchronized internal mask that available timeline tools cannot express. For this exception, bind `image` / `video` property defaults and overrides to **full current-project asset IDs**, never URLs, local paths, or reference-library IDs. Read via `item.props`, guard empty values, and let the runtime resolve the source. Declaring an image property does not import the file.
 4. Verify the **composed timeline** at entrance and settled frames, including media presence, cropping, effects, layer order, and timing. A standalone transparent MG preview intentionally omits separately placed photos/backgrounds; judge the complete design on the timeline. For intentionally embedded media, a correct thumbnail alone does not prove playback works; check import, ID binding, and byte readiness when it is missing.
@@ -323,17 +320,17 @@ Place and review:
 
 ### Create A New Asset
 
-Create new Motion Graphic assets by passing inline JSX and editable property metadata through the current ChatCut asset-creation tool. Use the tool schema for the exact field names and accepted duration format.
+Import the local source and editable property metadata using the current Desktop schema.
 
 Choose the MG's natural box, duration, asset name, description, and property schema from the edit requirements. The asset duration should match the intended placed span, including internal entrance, hold, and exit timing. The asset creation step only creates the asset; timeline placement is separate.
 
-For `create_motion_graphic_from_code`, pass that natural box as `width`/`height`; use timeline dimensions only for intentional full-frame MGs. If the content occupies only part of the screen, place and scale the bounded asset with `edit_item` instead of baking screen coordinates into a full-canvas MG.
+Use the natural box for `width` and `height`. Reserve timeline dimensions for full-frame graphics. Position smaller assets with `edit_item`.
 
 ### Patch An Existing Asset
 
 Before patching, inspect the existing asset code and property schema. Preserve unrelated behavior, property keys, and timeline timing unless the requested change requires otherwise.
 
-Patch with full inline replacement source through the current asset-update tool.
+Follow the live Desktop update schema. Check other instances before replacing shared source, then verify the composed frames.
 
 ### Place On The Timeline
 

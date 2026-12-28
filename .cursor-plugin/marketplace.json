@@ -8,9 +8,18 @@
     {
       "name": "chatcut",
       "source": "grok",
-      "description": "Edit videos in ChatCut from Grok Bot: cut footage, add captions, clean up talking-head videos, and export editable timelines.",
+      "description": "Edit videos in ChatCut Web from Grok Bot on a phone or cloud computer. Sign in, add captions and motion graphics, and export an editable timeline.",
       "minClientVersions": {
         "cursor": "never"
+      }
+    },
+    {
+      "name": "chatcut-grok-desktop",
+      "source": "grok-desktop",
+      "description": "Edit local footage, add captions and motion graphics, and export from Grok Bot on the computer running ChatCut Desktop. Requires local command execution.",
+      "minClientVersions": {
+        "cursor": "never",
+        "sandMobile": "never"
       }
     },
     {

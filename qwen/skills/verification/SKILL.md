@@ -1,10 +1,10 @@
 ---
 name: "检查视频效果"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "verification"
 name_zh: "检查视频效果"
 description: "检查画面、字幕、音频与时间线效果。"
-description_en: "Hosted ChatCut plugin sessions only (the `chatcut` MCP server). If the conversation is driving ChatCut Desktop (a `chatcut_desktop*` MCP server), load this skill only when the user explicitly chooses the plugin/web surface — desktop sessions otherwise ship their own instructions and tools. Verify that ChatCut plugin edits are reflected in project structure and visible timeline output before reporting success."
+description_en: "Check timeline state and inspect composed frames in ChatCut Desktop before delivery."
 description_zh: "检查画面、字幕、音频与时间线效果。"
 user-invocable: "false"
 displayName: "检查视频效果"

@@ -1,6 +1,6 @@
 ---
 name: "数字人口播"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "digital-human"
 name_zh: "数字人口播"
 description: "用你保存的角色或人像照片制作口播视频。"

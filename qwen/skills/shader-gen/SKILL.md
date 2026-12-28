@@ -1,6 +1,6 @@
 ---
 name: "视频特效"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "shader-gen"
 name_zh: "视频特效"
 description: "为画面添加特效、转场与调色。"

@@ -1,0 +1,37 @@
+{
+  "name": "chatcut-grok-desktop",
+  "displayName": "ChatCut Desktop",
+  "version": "1.0.0",
+  "description": "Edit local footage, add captions and motion graphics, and export from Grok Bot on the computer running ChatCut Desktop. Requires local command execution.",
+  "minClientVersions": {
+    "cursor": "never",
+    "sandMobile": "never"
+  },
+  "author": {
+    "name": "ChatCut",
+    "email": "dev@chatcut.io"
+  },
+  "homepage": "https://chatcut.io/desktop",
+  "repository": "https://github.com/ChatCut-Inc/agent-plugin.git",
+  "license": "Apache-2.0",
+  "keywords": [
+    "chatcut",
+    "grok-bot",
+    "mcp",
+    "video-editing",
+    "ai-video-editor",
+    "captions",
+    "subtitles",
+    "transcription",
+    "talking-head",
+    "motion-graphics",
+    "video-generation",
+    "text-to-speech",
+    "music-generation",
+    "video-translation",
+    "timeline"
+  ],
+  "logo": "assets/logo-light.png",
+  "skills": "skills/",
+  "mcpServers": "mcp.json"
+}

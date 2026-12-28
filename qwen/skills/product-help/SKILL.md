@@ -1,6 +1,6 @@
 ---
 name: "ChatCut 使用帮助"
-version: "2.0.4"
+version: "2.1.0"
 name_en: "product-help"
 name_zh: "ChatCut 使用帮助"
 description: "解答 ChatCut 功能与使用方法。"
