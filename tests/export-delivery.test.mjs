@@ -65,6 +65,7 @@ test("basics no longer say export needs a download URL or is unavailable", async
     assert.doesNotMatch(basics, /upload, export, or capture/, path);
     assert.doesNotMatch(basics, /returns the finished render `downloadUrl`/, path);
     assert.doesNotMatch(basics, /Download the finished render locally/, path);
-    assert.match(basics, /do not switch to cloud rendering just to get a download URL/, path);
+    // The export rules moved to the editing guide the connector serves.
+    assert.match(basics, /chatcut:\/\/editing-guide/, path);
   }
 });
