@@ -103,7 +103,7 @@ test("workbuddy dereferenced package has no incompatible ChatCut widgets, retire
   const files = await walkDereferenced(workbuddyRoot);
   assert.ok(files.length > 0);
   const forbidden =
-    /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice|import_media|upload-media|submit_export|track_export|submit_video_translation|\bget_guidelines\b/;
+    /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice|import_media|upload-media|submit_export|track_export|submit_video_translation|submit_shader|create_shader_from_code|submit_motion_graphic|create_motion_graphic_from_code|\bget_guidelines\b/;
 
   for (const file of files) {
     if (/\.(png|jpg|jpeg|gif|ico|zip)$/i.test(file)) continue;
@@ -153,4 +153,13 @@ test("workbuddy Desktop retains shared video/music upgrades, local MCP, export s
   assert.match(exportSkill, /`export`/);
   assert.match(exportSkill, /track_progress/);
   assert.doesNotMatch(exportSkill, /submit_export|track_export/);
+});
+
+test("WorkBuddy imports editable Desktop effects and frame-rate-aware graphics", async () => {
+  const effects = await readFile(join(workbuddyRoot, "skills/shader-gen/SKILL.md"), "utf8");
+  assert.match(effects, /browse_library/);
+  assert.match(effects, /create-pixel-processor/);
+  assert.match(effects, /\.cube.*push_asset/);
+  const motion = await readFile(join(workbuddyRoot, "skills/motion-graphics/SKILL.md"), "utf8");
+  assert.match(motion, /useCurrentFrame.*fps.*frame \/ fps/);
 });
