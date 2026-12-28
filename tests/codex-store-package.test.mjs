@@ -103,17 +103,37 @@ test("an existing Web session can finish an edit only after both checks, before 
   assert.match(web, /Wait for the user's answer.*If they accept.*Web connection warning/);
   assert.match(web, /Leave the completed Web edit in place.*decline, do not ask again/);
   assert.doesNotMatch(web, /https?:\/\/|install\.(sh|ps1)|chatcut_desktop\./);
-  assert.match(recovery, /Never fall back to Web because Desktop is closed, registration failed/);
+  assert.match(recovery, /Never switch to Web silently.*user wants to use an existing Web connection/);
   assert.doesNotMatch(skill, /Never fall back to Web on an error, missing tools/);
 });
 
-test("the agent runs setup without handing download links or scripts to the user", () => {
-  const [setup] = skill.split("## Continue the task");
-  const prose = setup.replace(/```(?:sh|powershell)\n[\s\S]*?\n```/g, "");
-  assert.doesNotMatch(prose, /https?:\/\/|install\.(sh|ps1)/);
-  assert.match(setup, /Do not send download links or ask the user to run setup commands/);
-  assert.match(setup, /If the download fails, keep the task.*offer to retry the official installer/);
-  assert.match(setup, /after a completed Web edit, request only a connection check/);
+test("default setup runs the official command and keeps the installation page for handoff", () => {
+  const [before, rest] = skill.split("### Manual handoff");
+  const [manual, after] = rest.split("### Check the connection");
+  const prose = before.replace(/```(?:sh|powershell)\n[\s\S]*?\n```/g, "");
+  assert.match(before, /run the official installer yourself/i);
+  assert.doesNotMatch(prose + after, /chatcut\.io\/desktop|install\.(sh|ps1)/);
+  assert.doesNotMatch(skill, /https?:\/\/\S*\.(?:exe|dmg|appimage)\b/i);
+  assert.match(manual, /user prefers it.*cannot run setup.*download or installation fails/);
+  assert.match(manual, /\[.+?\]\(https:\/\/chatcut\.io\/desktop\?source=openai_directory\)/);
+  assert.match(manual, /Windows Installer.*Apple Silicon.*Intel Mac.*Linux AppImage/);
+  assert.match(manual, /online installer.*Download full installer/);
+  assert.match(manual, /same blocker.*leave out the link/);
+  assert.match(manual, /install and open ChatCut.*check the connection and continue/);
+  assert.match(manual, /local Codex or ChatGPT chat.*on that computer.*copyable continuation/);
+  assert.match(after, /manual install.*check the connection before considering another download/);
+  assert.match(after, /after a completed Web edit, request only a connection check/);
+});
+
+test("recover at the failed step without retry loops or working around user and safety decisions", () => {
+  assert.match(skill, /declines installation.*stop setup and omit download offers/);
+  assert.match(skill, /manual handoff below without running the installer/);
+  assert.match(skill, /timeout or a partial install.*check the process and app/);
+  assert.match(skill, /transient failure.*retry the official installer.*already retried.*manual installation/);
+  assert.match(skill, /Respect denied permissions and device policy/);
+  assert.match(skill, /signature, integrity or security check fails, stop/);
+  assert.match(skill, /Skip this offer for a refusal, a security failure or a connection-only issue/);
+  assert.match(skill, /Do not delete files or force quit/);
 });
 
 test("warn before opening an installed app and preserve the task across setup interruptions", () => {
@@ -129,7 +149,7 @@ test("warn before opening an installed app and preserve the task across setup in
   assert.match(setup, /A new chat cannot fix a missing registration/);
   const [retry, handoff] = setup.split("If registration succeeded (`codex: connected`)");
   assert.match(retry, /Retry the local read in this chat/);
-  assert.match(handoff, /Start a new chat on this computer in Codex or ChatGPT to refresh the tools/);
+  assert.match(handoff, /ask the user.*start a new chat on this computer in Codex or ChatGPT/);
   assert.match(handoff, /original request verbatim/);
   assert.match(handoff, /Omit credentials and sign-in links/);
 });
@@ -137,7 +157,7 @@ test("warn before opening an installed app and preserve the task across setup in
 test("a stale launcher and editing skills cannot make npm a prerequisite for Desktop setup", () => {
   const [setup, editing] = skill.split("## Continue the task");
   assert.match(setup, /Verify Desktop before loading any local editing skill/);
-  assert.match(setup, /If the app is absent, go directly to the official installer/);
+  assert.match(setup, /old launcher alone does not prove it is installed/);
   assert.match(setup, /Do not use npm, `npx` or a package registry/);
   assert.doesNotMatch(setup, /@chatcut\/cli|npm (?:login|exec|install)|chatcut-(?:talking-head-guide|create-motion-graphics|audio)/);
   assert.match(editing, /continue after the verified read/i);

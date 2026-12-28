@@ -25,17 +25,22 @@ Wait for the user's answer. If they accept, follow Desktop setup and recovery be
 
 ### Desktop setup and recovery
 
-For a new user or an unsuccessful Web check, stay on the Desktop path unless the user chose Web. Never fall back to Web because Desktop is closed, registration failed, access is uncertain or installation was declined. If installation is declined, keep the request and stop before downloading.
+Prefer Desktop for new users and after an unsuccessful Web check. Never switch to Web silently. If setup stalls and the user wants to use an existing Web connection instead, honor that choice for compatible work. Respect local-only requests and keep local files private.
 
+Choose the next step from what actually happened. Preserve the task, media and completed work. Fix what you can safely in this chat. Ask only for the missing decision or action, then resume at the failed step.
+
+- If the user declines installation, stop setup and omit download offers. A request to install manually is a choice of method. Use the manual handoff below without running the installer.
 - If a Web connection is present, warn the user before opening, installing or reconnecting Desktop. This can disable the Web connection or remove a separately installed ChatCut Web plugin from this agent. Web projects and media stay in Web. If the user wants to keep Web unchanged, stop before switching.
-- If installed but closed, open ChatCut Desktop normally and retry. If installed and running, check for unfinished setup, disabled integration, stale tools or failed registration. If you cannot inspect the computer, clarify the installation state first. If the app is absent, go directly to the official installer below, even if a launcher is registered.
-- Verify Desktop before loading any local editing skill. Follow this guide even if an old skill suggests a CLI check. Do not use npm, `npx` or a package registry for setup. Never ask the user to log in to npm or change their registry.
+- If installed but closed, open ChatCut Desktop normally and retry. If already running, check the connection below. If you cannot inspect the computer, ask whether Desktop is installed. An old launcher alone does not prove it is installed.
+- Verify Desktop before loading any local editing skill. Do not use npm, `npx` or a package registry for setup.
 
 ## Download and connect
 
-When Desktop is missing, explain the next step in one sentence, then proceed in this chat without a separate confirmation round. For example, “I’ll install ChatCut Desktop, open sign-in and check the connection.” Run the installer yourself. Do not send download links or ask the user to run setup commands.
+### Agent installation
 
-Use the matching official installer on the intended graphical computer. In a sandboxed chat, request the host's approval to run this specific command outside the sandbox so the installer can verify the app. Wait for system approvals. Never bypass a denial, disable security checks or use sudo. If the chat runs elsewhere, the platform is unsupported or permission is denied, stop and explain the limitation. Preserve the request for a local chat on a supported computer. Before an update ask the user to save work and quit ChatCut normally.
+When Desktop is missing, briefly explain that you will install, open and connect it. By default run the official installer yourself without a separate confirmation round. Keep commands and download links out of routine guidance. Before updating, ask the user to save work and quit ChatCut normally.
+
+Run setup only on the intended graphical computer. If this chat cannot reach it, use the manual handoff. In a sandbox, request the host's approval to run this specific command outside the sandbox. Wait for system approvals. Never bypass a denial, disable security checks or use sudo.
 
 macOS 13+ (Apple Silicon or Intel) or Linux x64 (glibc, AppImage):
 
@@ -49,14 +54,33 @@ Windows 10+ x64 in PowerShell. Before running the command, tell the user to open
 $env:CHATCUT_INSTALL_SOURCE='openai_directory'; irm https://chatcut.io/install.ps1 | iex
 ```
 
-- While the byte count is increasing, let the installer finish. If the host stops waiting, check the same process before taking another action. If the download fails, keep the task, explain the error and offer to retry the official installer. Do not substitute a cached installer or change network settings.
-- Check installation and the ChatGPT/Codex registration result separately. If either fails, report the failed step and actual error without secrets. A warning, timeout or skipped registration needs verification. Respect explicit opt-outs. Leave MCP configuration, OAuth credentials, plugins and projects to the user and Desktop. Do not add a second server, automate settings clicks or repeatedly reinstall.
+### Recover from an interruption
+
+- While the byte count is increasing, let the installer finish. On timeout or a partial install, check the process and app before retrying. If already installed, go to connection checks. Avoid parallel downloads or repeated reinstalls.
+- If blocked by disk space, an app in use or another prerequisite, resolve that prerequisite before suggesting another install. Do not delete files or force quit.
+- For a transient failure, retry the official installer when safe and authorized. Avoid repeating a failed command without a reason to expect a different outcome. If setup already retried, exited with an unexplained error or the user prefers another route, offer manual installation when it can help.
+- If the device is unsupported, help the user continue on a supported computer with the media. Respect denied permissions and device policy. If a signature, integrity or security check fails, stop and report it. Do not substitute a cached installer or suggest a workaround. Offer [ChatCut support](https://chatcut.io/contact) with the sanitized error if needed.
+- For other errors, identify the last successful step, share the actual error without secrets and choose the safest useful alternative. If unsure, ask for the one detail needed to proceed.
+
+### Manual handoff
+
+When the user prefers it, the agent cannot run setup, or a download or installation fails and Desktop is still absent, offer the [official ChatCut installation page](https://chatcut.io/desktop?source=openai_directory) on a supported computer where installation is permitted. Do not make a retry mandatory. Give a labeled link and the matching choice (Windows Installer, Apple Silicon or Intel Mac, or Linux AppImage), never a bare binary URL. Skip this offer for a refusal, a security failure or a connection-only issue. If the same blocker applies to both methods (e.g. a full disk), address it first and leave out the link.
+
+- On Windows and Mac the page can deliver an online installer. Run it and follow its prompts (on Mac, open the installer inside the DMG). If that download also stalls, look for “Download full installer” in the error details when available. This still needs a working network. Never bypass a security warning.
+- If this chat can reach the computer, ask the user to install and open ChatCut, then reply here so you can check the connection and continue.
+- Otherwise have them open ChatCut and start a local Codex or ChatGPT chat **on that computer**. Give the copyable continuation below. Never promise to verify a local installation from a remote chat.
+
+### Check the connection after either installation method
+
+After a manual install or “open”, check the connection before considering another download. If the app failed to launch, open it normally or guide the user to do so. Check installation, registration, tool access and sign-in separately. Respect opt-outs. Leave MCP configuration, credentials, plugins and projects to the user and Desktop. Do not add a second server or automate settings clicks.
+
 - Have the user finish setup and sign in themselves in Desktop or its browser handoff. Keep Desktop open for the return to the app. Never request credentials. A browser tab opening does not prove sign-in.
 - If the read returns `signedIn: false`, continue supported local work and explain which features need sign-in. Some releases omit `signedIn` after login. For account features, check account status in Desktop before requesting another sign-in.
 - After launch, even if setup timed out or skipped registration, try `chatcut_desktop.get_active_project` in this chat, even if the tools already appear in the list. If the server is unknown or tools are missing, use the host's supported refresh once if available. Retry the local read in this chat and continue only unfinished Desktop work on success.
-- If Codex registration failed or is unconfirmed and the read still fails, have the user keep Desktop open and check the ChatGPT/Codex integration in Desktop. Respect an opt-out. A new chat cannot fix a missing registration.
-- If registration succeeded (`codex: connected`) but a required tool or skill is still missing, including “unknown server”, say “ChatCut Desktop is installed. Keep it open. Start a new chat on this computer in Codex or ChatGPT to refresh the tools and paste this message to continue.”
-- In that case, give one copyable message with “Use ChatCut Desktop, verify chatcut_desktop.get_active_project first”, known setup state and remaining step. For unfinished Desktop work, include the original request verbatim, project and user-supplied paths. Name any file the user needs to reattach. For setup after a completed Web edit, request only a connection check. Omit credentials and sign-in links. Suggest reopening ChatGPT only if the new chat still lacks the tools. Never restart it yourself.
+- If Codex registration failed or is unconfirmed and the read still fails, have the user keep Desktop open and check the ChatGPT/Codex integration in Desktop. Once enabled, retry the read. A new chat cannot fix a missing registration.
+- If registration succeeded (`codex: connected`) but a required tool or skill is still missing after refresh, ask the user to keep Desktop open and start a new chat on this computer in Codex or ChatGPT to refresh the tools.
+
+For any handoff to another chat, give one copyable message with “Use ChatCut Desktop, verify chatcut_desktop.get_active_project first”, known setup state and remaining step. For unfinished Desktop work, include the original request verbatim, project and user-supplied paths. Name any file the user needs to reattach. For setup after a completed Web edit, request only a connection check. Omit credentials and sign-in links. Suggest reopening ChatGPT only if the new chat still lacks the tools. Never restart it yourself.
 
 ## Continue the task
 

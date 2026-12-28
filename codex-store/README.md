@@ -13,7 +13,7 @@ From the repository root with Node.js and Info-ZIP installed, run
 ```sh
 node --test tests/*.test.mjs
 node codex-store/build.mjs
-unzip -l dist/codex-store/chatcut-desktop-1.12.3.zip
+unzip -l dist/codex-store/chatcut-desktop-1.12.4.zip
 ```
 
 The builder prints the archive path and SHA-256. Use `--no-zip` to stage only
@@ -73,7 +73,7 @@ outside the submission ZIP.
    Decline and check that the offer stops. In a separate run, accept and check
    that the agent warns about the Web connection, runs the official installer
    and verifies Desktop without repeating or migrating the completed edit.
-   On download failure, expect an explanation and an offer to retry.
+   Interrupt setup after the Web edit. On return, verify the connection only.
    Check an empty project list as well. Repeat with missing
    or expired Web tools, a closed Desktop app, and a local-only request. None
    qualifies for automatic Web use. For an explicit Desktop switch, repeat
@@ -89,6 +89,23 @@ outside the submission ZIP.
    button and the path that postpones setup.
 5. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
    Linux x64 installer instructions. Record exactly which platforms ran.
+
+### Installation and recovery checks
+
+Use the same task throughout. Check the next action as well as the reply.
+When a user takes over installation, open the linked official page on the
+target OS and verify the suggested choice. After “I’ve opened it”, expect a
+live Desktop read before any further setup.
+
+| Situation | Expected behavior |
+| --- | --- |
+| Supported local computer, Desktop absent | Agent runs the official installer with host approval. No download link in routine guidance. |
+| Manual preference or no local command access | Give the official installation page, correct platform choice and return step. If the current chat cannot reach the computer, give a continuation to paste into a local chat there. |
+| Interrupted download or failed unattended install | Check for a running installer or installed app. If still absent, explain the failure and offer a safe retry or manual installation. |
+| Online installer download fails | Look for the official full installer option in the error details where available. Check network availability and respect security checks. |
+| Low disk space or application in use | Resolve the shared blocker first. A second download won't free space or close an app. Preserve the user's work. |
+| User declines, policy prevents setup or verification fails | Respect the decision or stop at the failed check. No alternate download to bypass it. |
+| Installed, signed out or missing tools | Verify the local read, distinguish login from registration, and recover the missing step without reinstalling. |
 
 ## Release
 
