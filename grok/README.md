@@ -6,7 +6,7 @@ projects, import media, edit timelines, transcribe speech, add captions and moti
 graphics, generate media, and export finished work. Available tools and generation
 models depend on the connected ChatCut account and its current access.
 
-Choose this edition on phones and for Bots working on cloud computers, even when you chat from a laptop. The existing `chatcut` connection continues to work. If your Bot can start local processes on the same Mac or PC as ChatCut Desktop, you can use [ChatCut Desktop](../grok-desktop/README.md) instead.
+Choose this edition on phones and for Bots working on cloud computers, even when you chat from a laptop. The existing `chatcut` connection continues to work. To access a local project, follow the [approved Desktop command guide](../grok-desktop/README.md). A command connector in Connect apps runs in the cloud.
 
 Edits remain editable in the ChatCut timeline. The plugin does not replace a project with a locally flattened video unless the user explicitly requests a rendered deliverable.
 

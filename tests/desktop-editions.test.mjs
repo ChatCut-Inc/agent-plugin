@@ -35,6 +35,15 @@ test("Gemini CLI loads the Desktop context and uses attributed stdio", async () 
 test("Grok Desktop uses local tools while phones retain the existing hosted server", async () => {
   const desktop = await json("grok-desktop/.cursor-plugin/plugin.json");
   const hosted = await json("grok/.cursor-plugin/plugin.json");
+  const market = await json(".cursor-plugin/marketplace.json");
+  assert.ok(!market.plugins.some(entry => entry.source === "grok-desktop" || entry.name === desktop.name),
+    "Grok Bot currently runs connector stdio on the cloud computer");
+  for (const doc of ["grok-desktop/README.md", "grok-desktop/skills/connect-chatcut-desktop/SKILL.md"]) {
+    const content = await text(doc);
+    assert.match(content, /cloud computer/);
+    assert.match(content, /Execution on this computer/);
+    assert.match(content, /CHATCUT_MCP_CLIENT=grok npx -y @chatcut\/cli@0\.1\.6 tools call get_active_project --json/);
+  }
   assert.equal(desktop.minClientVersions.sandMobile, "never");
   assert.equal(hosted.minClientVersions.sandMobile, undefined);
   assert.notEqual(desktop.displayName, hosted.displayName);

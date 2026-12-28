@@ -56,7 +56,7 @@ ChatCut's plugin (MCP) works with ChatCut Desktop on your computer (recommended;
 | Claude Code | `Read ChatCut.io/desktop to install ChatCut`, or `claude plugin marketplace add https://github.com/ChatCut-Inc/agent-plugin.git#main` then `claude plugin install chatcut@chatcut-inc` (defaults to local ChatCut Desktop MCP) | [Claude Code guide](https://chatcut.io/claude-code-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
 | DeepSeek Harness (DSH) | Search **ChatCut** (`ChatCut-Inc/agent-plugin`) in `dsh-market` for one-click install, or run `dsh plugin --profile web add github:ChatCut-Inc/agent-plugin` (connects to local ChatCut Desktop MCP) | [DeepSeek Harness guide](./dsh/README.md) |
 | Cursor | Install ChatCut in Cursor and enable the local Desktop connection | [Cursor guide](./cursor/README.md) |
-| Grok Bot | Choose **ChatCut Desktop** for local commands, or **ChatCut Web** on phones and cloud computers | [Desktop](./grok-desktop/README.md) · [Web](./grok/README.md) |
+| Grok Bot | Use **ChatCut Web** for Connect apps and phones, or approve local commands for **ChatCut Desktop** | [Local commands](./grok-desktop/README.md) · [Web](./grok/README.md) |
 | Gemini CLI | `gemini extensions install https://github.com/ChatCut-Inc/agent-plugin --ref main` | [Gemini CLI guide](#gemini-cli) |
 | Google Antigravity | `Read ChatCut.io/antigravity to install ChatCut` | [Antigravity guide](https://chatcut.io/antigravity-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
 | Kimi Work | Type `/`, choose **Plugin Builder** and send it `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`. Install it under **Plugins → Personal** (插件 → 个人), then select **Login** on the ChatCut connector card | [Kimi Work guide](./kimi/README.md) |
@@ -66,7 +66,7 @@ ChatCut's plugin (MCP) works with ChatCut Desktop on your computer (recommended;
 
 ### Desktop setup
 
-The Git marketplace packages for [Codex](./codex/README.md), [Cursor](./cursor/README.md), [WorkBuddy](./workbuddy/README.md), [Qwen Work](./qwen/README.md), [Grok Bot Desktop](./grok-desktop/README.md) and [Gemini CLI](#gemini-cli) launch a local stdio server with Node.js 22+ and npx on macOS 13+ or Windows x64. Run them on the computer where you open ChatCut Desktop. A successful `get_active_project` response with `surface: "desktop"` confirms the connection, including when no project is open.
+The Git marketplace packages for [Codex](./codex/README.md), [Cursor](./cursor/README.md), [WorkBuddy](./workbuddy/README.md), [Qwen Work](./qwen/README.md) and [Gemini CLI](#gemini-cli) launch a local stdio server with Node.js 22+ and npx on macOS 13+ or Windows x64. Run them on the computer where you open ChatCut Desktop. A successful `get_active_project` response with `surface: "desktop"` confirms the connection, including when no project is open.
 
 In Codex, the ChatGPT desktop app, Claude Code or another local agent, paste `Read ChatCut.io/desktop to install ChatCut`. The agent installs ChatCut Desktop, opens sign-in and connects itself to Desktop's local `chatcut_desktop` MCP server.
 
@@ -239,7 +239,7 @@ ChatCut edits your own footage and generates new media, and the result is an edi
 - `codex-web/` - the existing Web plugin (`chatcut@chatcut-inc`) with its own OAuth server and the shared Web skill catalog.
 - `claude/` - the Claude Code plugin package.
 - `grok/` - Grok Bot Web for phones and cloud computers.
-- `grok-desktop/` - Grok Bot on computers with local command access.
+- `grok-desktop/` - Grok Bot local CLI instructions and an unlisted stdio package for same-computer testing.
 - `cursor/` - the Cursor plugin package (hidden from Grok Bot); it uses local Desktop tools and shares artwork with `grok/`.
 - `antigravity-desktop/` - the Google Antigravity Desktop-only package: one Skill that installs ChatCut Desktop and connects `chatcut_desktop`, with no MCP server of its own; see [its README](./antigravity-desktop/README.md).
 - `antigravity/` - the Google Antigravity hosted Web plugin package.
@@ -255,7 +255,7 @@ ChatCut edits your own footage and generates new media, and the result is an edi
   [its README](./codex-store/README.md).
 - `codex/.codex-plugin/plugin.json` - metadata for the local Git package.
 - `claude/.claude-plugin/plugin.json` - Claude Code plugin metadata.
-- `grok/.cursor-plugin/plugin.json`, `grok-desktop/.cursor-plugin/plugin.json` and `cursor/.cursor-plugin/plugin.json` - Grok Bot and Cursor plugin metadata, listed in `.cursor-plugin/marketplace.json`.
+- `grok/.cursor-plugin/plugin.json` and `cursor/.cursor-plugin/plugin.json` - Grok Bot and Cursor plugin metadata, listed in `.cursor-plugin/marketplace.json`.
 - `gemini-extension.json` - [Gemini CLI](#gemini-cli) extension with local stdio and Desktop instructions.
 - `codex/.mcp.json` - Codex MCP server configuration.
 - `codex/skills/` - local Desktop setup and project handoff for Codex.

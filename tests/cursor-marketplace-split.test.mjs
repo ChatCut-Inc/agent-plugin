@@ -12,12 +12,6 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), 
 const listings = [
   { source: "grok", name: "chatcut", client: "grok", hiddenFrom: { cursor: "never" } },
   {
-    source: "grok-desktop",
-    name: "chatcut-grok-desktop",
-    client: "grok",
-    hiddenFrom: { cursor: "never", sandMobile: "never" },
-  },
-  {
     source: "cursor",
     name: "chatcut-cursor",
     client: "cursor",
