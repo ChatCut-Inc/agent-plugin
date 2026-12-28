@@ -175,11 +175,9 @@ these limits.
 
 ### Submit and prepare the appearance
 
-Summarize consequential resolved choices, then call `submit_avatar_video` with
+Before submission, obtain a live estimate for the resolved settings and ask the user to approve the cost and scope in Qwen Work. External tools may proceed immediately. If a current quote is unavailable, stop before generation. Once approved, call `submit_avatar_video` with
 `characterId` and `speech`. Use `segments`, `aspectRatio`, `resolution`,
-`removeBackground`, and `motionPrompt` only as needed. The tool shows the live credit
-estimate in a confirmation card before anything is charged; do not calculate a separate
-price.
+`removeBackground`, and `motionPrompt` only as needed.
 
 On a character's first talking-head use, the tool may return that the appearance
 needs preparation, the credit cost, and a request for authorization without creating

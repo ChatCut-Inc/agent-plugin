@@ -259,14 +259,13 @@ For A-roll editing scenarios other than cleanup — including highlight extracti
 
 ### A-roll / transcript-based editing workflow
 
-Use this flow for any A-roll task driven by transcript meaning.
+Use this flow for any A-roll task driven by transcript meaning. First check `read_script`. For file-backed responses, read `timelinePath` and the relevant `libraryDocs`. Edit the complete timeline file in place, keep the library read-only and use the live `apply_script` schema. For inline responses use `timelineMd` as in the examples below. Retain the revision and scope markers in either format.
 
 If the user asks to preview the whole requested edit before it is applied, do not run `clean_script` first because it writes immediately and has no preview parameter. Call `read_script({ showSilence: true })`, stage fixed-filler strikes, semantic edits, and pause edits in the full returned `timelineMd`, then call `apply_script({ timelineMd: editedText, preview: true })`. Encode pause compression as `[silence=Xs→Ys]` with the Unicode `→`; a bare change to `[silence=Ys]` is not the cross-surface rewrite syntax and will not apply compression. When a struck filler has retained silence on both sides, deleting it joins those durations: a 250ms cap is their combined retained total, not 250ms per side. For example, left `0.48s→0.25s` plus an unchanged right `0.13s` yields `0.38s`; allocate the two sides to total `0.25s` instead of expecting the planner to infer a global cap. If preview validates and the request already authorizes application, immediately call `apply_script` with the same full edited `timelineMd` and without preview; do not ask for another confirmation. If the user explicitly requested preview only, stop after the preview.
 
 For edits that may be applied immediately, use the following flow:
 
 1. Call `read_script` and read the returned timeline and source-library documents.
-   The examples below use inline `timelineMd`. Follow the live Desktop schema if it returns workspace files instead.
    Do not plan the complete semantic edit from a pre-clean read if mechanical
    cleanup will run first.
 2. Outside preview-only requests, use `clean_script` for supported fixed fillers

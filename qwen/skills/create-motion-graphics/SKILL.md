@@ -246,7 +246,8 @@ Use this base component shape:
 ```javascript
 const Component = ({ item }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
+  const seconds = frame / fps;
 
   const props = item.props || {};
   const accentColor = props.accentColor;
@@ -255,6 +256,7 @@ const Component = ({ item }) => {
     position: "absolute",
     inset: 0,
     backgroundColor: "transparent",
+    opacity: interpolate(seconds, [0, 0.3], [0, 1], { extrapolateRight: "clamp" }),
   };
 
   return <div style={rootStyle}>{/* content */}</div>;
@@ -269,7 +271,7 @@ Violations cause runtime crashes. Strict compliance required.
 2. **Imports:** No import statements. Globals are pre-injected: `React`, `spring`, `useCurrentFrame`, `useVideoConfig`, `interpolate`, `interpolateColors`, `Math`, `random`, `Easing`, `AbsoluteFill`, `Sequence`, `Series`, `Img`, `Video`, and `Audio`.
 3. **Use injected globals:** Hooks and components are available directly; do not reach through a namespace object.
 4. **Exports:** No `export default`. Define `const Component = ...`.
-5. **Timing:** No `Sequence` wrappers inside the component. Use flat frame-driven logic.
+5. **Timing:** No `Sequence` wrappers inside the component. Calculate animation timing in seconds using `frame / fps`. Declare every `item.props` field, including `accentColor` in this example, in the imported `properties` array.
 6. **Logic:** No inline logic in JSX props. Pre-compute values in variables before `return`.
 7. **Helpers:** No undefined functions. Use `interpolateColors` plural. Define any helpers locally.
 8. **AbsoluteFill:** `AbsoluteFill` is a component, not a style object. Never spread it. It may be used for inner layers, but never as the root.

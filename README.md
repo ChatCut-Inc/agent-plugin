@@ -110,11 +110,17 @@ gemini extensions install https://github.com/ChatCut-Inc/agent-plugin --ref main
 gemini mcp list
 ```
 
-Check that `chatcut_desktop` is connected. In Gemini CLI, ask for the active project. A response with `surface: "desktop"` confirms the app is reachable. For an existing Web project, keep using its original Web connection.
+Check that `chatcut_desktop` is connected. In Gemini CLI, ask for the active project. A response with `surface: "desktop"` confirms the app is reachable. Updating the `chatcut` extension replaces its Web connection. For existing Web projects, keep a separate [Web server](#web-setup).
 
 ### Web setup
 
 Web projects and their media aren't migrated to Desktop, and connecting Desktop to the same agent may replace its hosted connection.
+
+Gemini CLI users who also edit Web projects can add a separate OAuth server. Keep local media on the Desktop connection unless you choose to upload it.
+
+```sh
+gemini mcp add --scope user --transport http --header "x-chatcut-install-source: gemini_cli" chatcut_web https://api.chatcut.io/api/external-mcp/mcp
+```
 
 Claude Code (optional hosted Web server; `claude mcp login` needs Claude Code 2.1.210 or newer; [full guide](https://chatcut.io/web-plugin/claude?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin), [agent-executable copy](./docs/claude-code-web-install.md)):
 

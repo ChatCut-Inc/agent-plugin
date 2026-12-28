@@ -1,6 +1,6 @@
 # 桌面端连接检查
 
-只使用当前账号下可用的本机 `chatcut_desktop`。千问办公 1.4 的账号连接器可能忽略旧版自动写入的配置文件。发现文件或网页授权记录后仍要实测。
+只使用当前账号下可用的本机 `chatcut_desktop`。千问办公 1.4 的账号连接器可能忽略旧版自动写入的配置文件。2.9.4 在未登录时也可能无法发现连接。发现文件或网页授权记录后仍要实测。
 
 - 若工具已直接暴露，调用 `get_active_project`。延迟加载时，按宿主提供的实际 schema 使用 `qwenwork_mcp_tool_list`、`qwenwork_mcp_tool_get` 和 `qwenwork_mcp_tool_call`。检查 `surface: "desktop"`。空项目表示连接成功。
 - 只有状态工具时，先调用 `chatcut_desktop_status`。检查同机 Node.js 22+、npx 和桌面端安装状态。等待更新完成。遇到 `DESKTOP_RECONNECT_REQUIRED`，在千问中重连该服务再读回。安装、打开应用和本机命令遵循用户权限，不绕过拒绝，不循环重启。

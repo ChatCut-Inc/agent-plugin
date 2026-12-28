@@ -178,7 +178,7 @@ Do not over-add motion effects or decorations. One right element beats three for
 
 ## Tools
 
-- **Phase 1: information gathering** - `web_browser` connector tool + `asset-import` for cloud asset registration.
+- **Phase 1: information gathering** - `web_browser` connector tool + `asset-import` for local import.
 - **Phase 2: script planning** - reasoning + the host question UI or a plain-language question to confirm the script; see the example at the end of Phase 2.
 - **Phase 3: visual generation**
   - MG path: `create-motion-graphics` + `voice` for TTS / music + timeline edits.

@@ -8,7 +8,7 @@ Edit local recordings, make motion graphics and create product videos in an edit
 
 1. Open Desktop. Check for `chatcut_desktop` in Qwen Work's connectors. If the kit or Desktop has already supplied a working local connection, use it.
 2. If needed, [add a local stdio connector](https://docs.qwenwork.cn/features/connectors) using [.mcp.json](.mcp.json). Review the command before allowing it. The older market connector named `ChatCut` signs in to Web and can stay available for Web projects.
-3. Ask Qwen Work to check `get_active_project`. A response with `surface: "desktop"` verifies access. No project selected is fine. If the host cannot see the server, see [CLI access](CONNECTORS.md). Sign in inside Desktop for account features.
+3. Ask Qwen Work to check `get_active_project`. A response with `surface: "desktop"` verifies access. No project selected is fine. If the host cannot see the server, see [CLI access](references/connector-readiness.md). Sign in inside Desktop for account features.
 
 Start with the talking-head, motion graphics or product promo skill. Specify the files you want to edit. Local import uses the original files. Transcription or generation may send selected media to a service and generation may consume credits.
 

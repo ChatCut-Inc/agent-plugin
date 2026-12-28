@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { sep } from "node:path";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -69,13 +70,30 @@ test("Qwen Work keeps its kit ID and can use command-based stdio without an expl
   assert.match(setup, /tools call get_active_project --json/);
   for (const path of [
     "CONNECTORS.md", "references/connector-readiness.md", "README.md", "README_ZH.md", "README_EN.md",
-    ...manifest.skills.filter(dir => dir !== "./skills/video-remake").map(dir => `${dir}/SKILL.md`),
+    ...(await readdir(new URL("qwen/skills/", root), { recursive: true }))
+      .filter(path => path.endsWith(".md")).map(path => `skills/${path.split(sep).join("/")}`),
   ]) {
     const content = await text(`qwen/${path}`);
-    assert.doesNotMatch(content, /api\/external-mcp|hosted ChatCut plugin sessions only|No ChatCut Desktop|无需.*桌面端|upload-media\.mjs|submit_export|track_export|create_motion_graphic_from_code/i, path);
-    if (path.startsWith("./skills/")) assert.ok(content.includes(`version: "${manifest.version}"`), path);
+    assert.doesNotMatch(content, /api\/external-mcp|hosted ChatCut plugin sessions only|No ChatCut Desktop|无需.*桌面端|upload-media\.mjs|submit_export|track_export|create_motion_graphic_from_code|submit_shader|create_shader_from_code|submit_video_translation|upload helper|cloud asset registration|Web MG code/i, path);
+    if (path.endsWith("/SKILL.md") && path !== "skills/video-remake/SKILL.md") {
+      assert.ok(content.includes(`version: "${manifest.version}"`), path);
+    }
   }
   assert.match(await text("qwen/skills/asset-import/SKILL.md"), /push_asset/);
   assert.match(await text("qwen/skills/export/SKILL.md"), /track_progress.*target: "export"/);
   await assert.rejects(stat(new URL("qwen/skills/asset-import/scripts/upload-media.mjs", root)), { code: "ENOENT" });
+});
+
+test("Qwen uses Desktop graphics, editable effects and explicit paid approval", async () => {
+  const effects = await text("qwen/skills/shader-gen/SKILL.md");
+  assert.match(effects, /create-pixel-processor/);
+  assert.match(effects, /\.cube.*push_asset/);
+  const mg = await text("qwen/skills/create-motion-graphics/SKILL.md");
+  assert.match(mg, /const \{ fps \} = useVideoConfig\(\)/);
+  assert.match(mg, /frame \/ fps/);
+  const translation = await text("qwen/skills/video-translation/SKILL.md");
+  assert.match(translation, /video_translation/);
+  assert.match(translation, /prepare[\s\S]*revision[\s\S]*generationCreditEstimates[\s\S]*明确同意[\s\S]*action: "generate"/);
+  assert.doesNotMatch(translation, /enableCaption|mode: "speed"/);
+  assert.doesNotMatch(await text("qwen/skills/digital-human/SKILL.md"), /estimate in a confirmation card/);
 });
