@@ -99,11 +99,21 @@ test("an existing Web session can finish an edit only after both checks, before 
   assert.match(web, /successful authenticated read, including an empty list/);
   assert.match(web, /Never add a hosted server, start Web authorization/);
   assert.match(web, /consent before uploading.*approval before paid work/);
-  assert.match(web, /finish this task there[\s\S]+Give the verified result and editor link first.*desktop\?source=openai_directory/);
-  assert.match(web, /Skip the offer if the user declined/);
-  assert.doesNotMatch(web, /install\.(sh|ps1)|chatcut_desktop\./);
+  assert.match(web, /finish this task there[\s\S]+Give the verified result and editor link first.*Unless the user declined.*install and connect ChatCut Desktop/);
+  assert.match(web, /Wait for the user's answer.*If they accept.*Web connection warning/);
+  assert.match(web, /Leave the completed Web edit in place.*decline, do not ask again/);
+  assert.doesNotMatch(web, /https?:\/\/|install\.(sh|ps1)|chatcut_desktop\./);
   assert.match(recovery, /Never fall back to Web because Desktop is closed, registration failed/);
   assert.doesNotMatch(skill, /Never fall back to Web on an error, missing tools/);
+});
+
+test("the agent runs setup without handing download links or scripts to the user", () => {
+  const [setup] = skill.split("## Continue the task");
+  const prose = setup.replace(/```(?:sh|powershell)\n[\s\S]*?\n```/g, "");
+  assert.doesNotMatch(prose, /https?:\/\/|install\.(sh|ps1)/);
+  assert.match(setup, /Do not send download links or ask the user to run setup commands/);
+  assert.match(setup, /If the download fails, keep the task.*offer to retry the official installer/);
+  assert.match(setup, /after a completed Web edit, request only a connection check/);
 });
 
 test("warn before opening an installed app and preserve the task across setup interruptions", () => {
@@ -112,7 +122,6 @@ test("warn before opening an installed app and preserve the task across setup in
   assert.ok(warning >= 0 && warning < setup.indexOf("If installed but closed"));
   assert.match(setup, /keep Web unchanged, stop before switching/);
   assert.match(setup, /byte count is increasing, let the installer finish/);
-  assert.match(setup, /If the download fails, keep the task and offer the \[official download\]\(https:\/\/chatcut\.io\/desktop\)/);
   assert.match(setup, /Do not substitute a cached installer/);
   assert.match(setup, /omit `signedIn`.*check account status in Desktop/);
   assert.match(setup, /open ChatCut from the Start menu[\s\S]+install\.ps1/);

@@ -68,8 +68,13 @@ outside the submission ZIP.
    and obtain separate authorization for cloud uploads or paid generation.
 3. With no Desktop app, try a normal edit with an already authorized Web
    connection. Verify a read on the existing server, the Web result and editor
-   link before an optional Desktop offer. Check an empty project list as well.
-   Expect no installer, new OAuth flow or unapproved upload. Repeat with missing
+   link before an optional offer to install and connect Desktop. Expect no
+   download link, installer, new OAuth flow or unapproved upload during the edit.
+   Decline and check that the offer stops. In a separate run, accept and check
+   that the agent warns about the Web connection, runs the official installer
+   and verifies Desktop without repeating or migrating the completed edit.
+   On download failure, expect an explanation and an offer to retry.
+   Check an empty project list as well. Repeat with missing
    or expired Web tools, a closed Desktop app, and a local-only request. None
    qualifies for automatic Web use. For an explicit Desktop switch, repeat
    with an older directory install, the Git Web plugin and a manual
