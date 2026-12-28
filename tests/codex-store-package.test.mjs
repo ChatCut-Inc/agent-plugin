@@ -91,8 +91,11 @@ test("the guide request excludes private inputs and cannot silently redirect exi
   assert.match(skill, /Never send project details, file paths or credentials/);
   assert.match(skill, /already verified in this chat, continue there directly/);
   assert.match(skill, /Never silently switch or migrate/);
+  assert.match(skill, /Honor their choice of Desktop or Web, local-only work, and refusals/);
+  assert.doesNotMatch(skill, /Keep a working ChatCut Web session|only when Desktop is (?:confirmed )?absent/i);
   assert.match(skill, /host approvals and security checks/);
   assert.match(skill, /consent before uploading.*approval before paid work/);
+  assert.match(skill, /Web edit.*project link returned by ChatCut.*final reply when available.*Never invent a link/);
 });
 
 test("reject hosted or mixed manifests, missing setup, invalid fields and unsafe asset paths", async () => {

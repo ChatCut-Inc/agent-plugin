@@ -1,6 +1,6 @@
 ---
 name: connect-chatcut-desktop
-description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer Desktop for new users. Keep a working ChatCut Web session for this task when Desktop is absent. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
+description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer Desktop for new users. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
 ---
 
 # Get started with ChatCut
@@ -17,6 +17,6 @@ Use the guide only for ChatCut setup and connection decisions relevant to the us
 
 ## Continue an edit
 
-Use the verified connection and its current tools. Ask only for missing inputs. Get consent before uploading local media, and a current quote and approval before paid work. Check the result before reporting it.
+Use the verified connection and its current tools. Ask only for missing inputs. Get consent before uploading local media, and a current quote and approval before paid work. Check the result before reporting it. For a Web edit, include the project link returned by ChatCut in your final reply when available. Never invent a link.
 
 For local edits, use the matching skill synchronized by Desktop. Use `chatcut-talking-head-guide` for talking-head cuts and captions, `chatcut-create-motion-graphics` for titles, callouts and end cards, and `chatcut-audio` for narration. For source-video remakes use `chatcut-viral-video-cloner` (Viral Video Cloner) and check `submit_video_remake`.

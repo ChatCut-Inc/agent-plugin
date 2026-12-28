@@ -80,17 +80,20 @@ outside the submission ZIP.
    needed. With Codex registered but stale tools, verify the copyable handoff
    in a new local chat. A failed registration needs attention in Desktop. Use approved test media
    and obtain separate authorization for cloud uploads or paid generation.
-3. With no Desktop app, try a normal edit with an already authorized Web
-   connection. Verify a read on the existing server, the Web result and editor
-   link before an optional offer to install and connect Desktop. Expect no
-   download link, installer, new OAuth flow or unapproved upload during the edit.
-   Decline and check that the offer stops. In a separate run, accept and check
-   that the agent warns about the Web connection, runs the official installer
-   and verifies Desktop without repeating or migrating the completed edit.
-   Interrupt setup after the Web edit. On return, verify the connection only.
-   Check an empty project list as well. Repeat with missing
-   or expired Web tools, a closed Desktop app, and a local-only request. None
-   qualifies for automatic Web use. For an explicit Desktop switch, repeat
+3. Try an edit with an existing Web connection, with and without a project
+   name. The agent can use the available tools directly. Verify the result
+   and a working project link when available. No particular list call or
+   installation offer is required. Expect no installer, new OAuth flow or
+   unapproved upload during the edit.
+   Try an empty project list and a task that the exposed Web tools cannot
+   complete. Check what the agent needs to proceed. Repeat with missing or
+   expired Web tools and a local-only request. Do not assume that a tool
+   name or an empty list establishes what can be edited.
+   If the agent offers Desktop, decline and check that the offer stops.
+   In a separate run, request Desktop after the Web edit. Verify a warning
+   before switching, installation and a real connection check without
+   repeating or migrating the edit. Interrupt setup and resume it.
+   For an explicit Desktop switch, repeat
    with an older directory install, the Git Web plugin and a manual
    hosted registration. Check for a warning before switching, preserved Web
    projects, a single working local target, no Web OAuth prompt or silent
