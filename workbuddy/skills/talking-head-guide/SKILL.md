@@ -9,9 +9,9 @@ user-invocable: true
 
 ## What this skill covers
 
-**Required input**: an existing talking-head / 口播 video uploaded to the project. If the user wants to start without one (e.g., generate a fresh talking-head from scratch), this skill doesn't apply.
+**Required input**: an existing talking-head / 口播 video imported into the project. If the user wants to start without one (e.g., generate a fresh talking-head from scratch), this skill doesn't apply.
 
-**When the user enters this workflow without a source video uploaded yet, ask only for missing treatment or preference decisions in ordinary WorkBuddy chat.** Load `asset-import` for the source media and follow its WorkBuddy upload strategy, including its editor upload fallback when local automation is unavailable.
+**When the user enters this workflow without a source video imported yet, ask only for missing treatment or preference decisions in ordinary WorkBuddy chat.** Load `asset-import` for the source media and follow its WorkBuddy upload strategy, including its editor upload fallback when local automation is unavailable.
 
 If this workflow creates, targets, or opens a ChatCut project, follow the expert's editor handoff rules before nontrivial edits and again before final delivery when the visible editor may no longer match the project.
 
@@ -385,7 +385,7 @@ Resolve the visual language before planning MG moments. Use the active MG workfl
 Picker is a visual Design Style selector. It shows preset thumbnails so the user can choose a visual direction by sight, instead of describing style in words.
 
 1. Call `manage_design_style` with `action: "list_presets"`, `scenario: "talking-head"` when clear, and the user's `locale`. Use the scenario as a catalog filter, then choose reasonable visual options by preset descriptions and the actual video context.
-2. Render reasonable returned presets as visual options using the active form/widget route; do not replace thumbnails with text-only style names when visual thumbnails are available.
+2. Render reasonable returned presets as visual options in WorkBuddy chat; do not replace thumbnails with text-only style names when visual thumbnails are available.
 3. The picker is a turn boundary: after showing it, stop and wait for the user's submitted selection.
 4. When the user picks an option, call `manage_design_style` with `action: "apply_preset"` and the selected `presetId`, then inspect the applied Design Style with `action: "get"` before authoring.
 5. If the user responds with text instead of picking, treat it as user direction and continue with the custom direction path.

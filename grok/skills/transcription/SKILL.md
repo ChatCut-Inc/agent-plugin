@@ -1,1 +1,1 @@
-../../../codex/skills/transcription/SKILL.md
+../../../codex-web/skills/transcription/SKILL.md

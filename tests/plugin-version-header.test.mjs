@@ -9,9 +9,8 @@ const readJson = async (path) =>
 // releases, so a version bump that misses it would mislabel every request.
 const hosts = [
   ["antigravity", "antigravity/plugin.json", "antigravity/mcp_config.json", "headers"],
-  ["codex", "codex/.codex-plugin/plugin.json", "codex/.mcp.json", "http_headers"],
+  ["codex-web", "codex-web/.codex-plugin/plugin.json", "codex-web/.mcp.json", "http_headers"],
   ["grok", "grok/.cursor-plugin/plugin.json", "grok/mcp.json", "headers"],
-  ["cursor", "cursor/.cursor-plugin/plugin.json", "cursor/mcp.json", "headers"],
   ["kimi", "kimi/kimi.plugin.json", "kimi/.mcp.json", "http_headers"],
   ["kimi manifest", "kimi/kimi.plugin.json", "kimi/kimi.plugin.json", "headers"],
 ];

@@ -1,1 +1,1 @@
-../../../../codex/skills/shader-gen/examples/cube-rotate.md
+../../../../codex-web/skills/shader-gen/examples/cube-rotate.md

@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // `antigravity` and `antigravity-desktop` are excluded here (like `claude-directory`):
 // `agy plugin install` rejects symlinks whose target escapes the plugin root, so both
 // Antigravity packages ship self-contained regular copies verified by dedicated sync tests.
-const packages = ["codex", "claude", "grok", "cursor", "kimi", "qwen", "workbuddy", "doubao", "chatcut-desktop-codex-plugin"];
+const packages = ["codex", "codex-web", "claude", "grok", "cursor", "kimi", "qwen", "workbuddy", "doubao", "chatcut-desktop-codex-plugin"];
 
 async function physicalFiles(directory) {
   const files = [];
@@ -40,10 +40,14 @@ test("shared package symlinks are relative, unbroken, and stay in the repository
 });
 
 test("identical package files share a canonical file instead of regular copies", async () => {
+  // Codex skips links outside each plugin root when populating its cache.
+  const localLogo = join("codex", "assets", "logo-light.png");
+  const webLogo = join("codex-web", "assets", "logo-light.png");
+  assert.deepEqual(await readFile(join(root, webLogo)), await readFile(join(root, localLogo)));
   const hashes = new Map();
   for (const path of ["LICENSE", ...(await Promise.all(packages.map(physicalFiles))).flat()]) {
     const absolute = join(root, path);
-    if (!(await lstat(absolute)).isFile()) continue;
+    if (path === webLogo || !(await lstat(absolute)).isFile()) continue;
     const hash = createHash("sha256").update(await readFile(absolute)).digest("hex");
     assert.equal(hashes.has(hash), false, `${path} duplicates ${hashes.get(hash)}; use a relative symlink`);
     hashes.set(hash, path);

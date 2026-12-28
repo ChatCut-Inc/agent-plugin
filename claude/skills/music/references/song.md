@@ -1,1 +1,1 @@
-../../../../codex/skills/music/references/song.md
+../../../../codex-web/skills/music/references/song.md

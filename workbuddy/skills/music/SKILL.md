@@ -1,1 +1,1 @@
-../../../codex/skills/music/SKILL.md
+../../../codex-web/skills/music/SKILL.md

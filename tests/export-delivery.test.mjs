@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-const codexExport = await read("codex/skills/export/SKILL.md");
+const codexExport = await read("codex-web/skills/export/SKILL.md");
 const claudeExport = await read("claude/skills/export/SKILL.md");
 const grokExport = await read("grok/skills/export/SKILL.md");
 const kimiExport = await read("kimi/skills/chatcut-export-guide/SKILL.md");
@@ -58,7 +58,7 @@ test("Grok export skill covers both paths without stating the default", async ()
 
 test("basics no longer say export needs a download URL or is unavailable", async () => {
   for (const path of [
-    "codex/skills/chatcut-plugin-basics/SKILL.md",
+    "codex-web/skills/chatcut-plugin-basics/SKILL.md",
     "claude/skills/chatcut-plugin-basics-claude/SKILL.md",
   ]) {
     const basics = await read(path);

@@ -8,11 +8,23 @@
       "name": "chatcut",
       "source": {
         "source": "local",
-        "path": "./codex"
+        "path": "./codex-web"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    },
+    {
+      "name": "chatcut-local",
+      "source": {
+        "source": "local",
+        "path": "./codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Design"
     }

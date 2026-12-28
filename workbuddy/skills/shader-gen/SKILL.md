@@ -78,7 +78,7 @@ edit_item(json: '{"adds":[{"type":"effect","targetItemId":"<clip-id>","assetId":
 
 To swap: delete the effect and re-add with a different `assetId`. To remove: delete the effect item.
 
-These are separate from user-uploaded `.cube` LUT assets (see "Applying an Existing LUT Asset" below) — those use a different code path with `assetId:"lut"`.
+These are separate from user-imported `.cube` LUT assets (see "Applying an Existing LUT Asset" below) — those use a different code path with `assetId:"lut"`.
 
 ## Beta Status Gate
 
@@ -95,7 +95,7 @@ Effects and transitions apply to `video`, `image`, and `gif` items.
 Before generating anything, check two non-generation paths first:
 
 1. **Catalog entry** — use `browse_library` for built-in and project effects/transitions.
-2. **User-uploaded `.cube` LUT asset** that already exists in the project library — separate code path, see "Applying an Existing LUT Asset" below. The asset shows up in `read_project` with `type: lut`.
+2. **User-imported `.cube` LUT asset** that already exists in the project library — separate code path, see "Applying an Existing LUT Asset" below. The asset shows up in `read_project` with `type: lut`.
 
 | User wants                                                           | `--type`     |
 | -------------------------------------------------------------------- | ------------ |
@@ -110,7 +110,7 @@ No separate LUT or mask generator for the generation path — those are all `eff
 
 ## Applying an Existing LUT Asset
 
-`.cube` files uploaded by the user become `lut` assets. Applying one to a clip is **not** generation — it's a single `edit_item` call that attaches an effect item whose `assetId` is the literal string `"lut"` and whose `propertyOverrides.lut` binds the real LUT asset id. (Legacy contract; the unified LUT API binds the LUT effect asset id directly — see `edit_item` description.)
+`.cube` files imported by the user become `lut` assets. Applying one to a clip is **not** generation — it's a single `edit_item` call that attaches an effect item whose `assetId` is the literal string `"lut"` and whose `propertyOverrides.lut` binds the real LUT asset id. (Legacy contract; the unified LUT API binds the LUT effect asset id directly — see `edit_item` description.)
 
 ```text
 edit_item(json: '{"adds":[{"type":"effect","targetItemId":"<clip-id>","assetId":"lut","propertyOverrides":{"intensity":1,"lut":{"assetId":"<lut-asset-id>","assetType":"lut","type":"asset"}}}]}')
@@ -128,7 +128,7 @@ Do not call `generate.ts` for this path. Do not pass a real LUT asset id as `ass
 
 ## Usage
 
-Before calling `submit_shader`, restate the user's intent in one concrete sentence, then proceed immediately. After `track_progress` returns, state what was produced in one line — do NOT ask "要保留还是重新生成".
+Before calling `submit_shader`, restate the user's intent in one concrete sentence, confirm any quoted credit cost and proceed only with approval. After `track_progress` returns, state what was produced in one line — do NOT ask "要保留还是重新生成".
 
 ```ts
 submit_shader({

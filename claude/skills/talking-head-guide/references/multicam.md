@@ -1,1 +1,1 @@
-../../../../codex/skills/talking-head-guide/references/multicam.md
+../../../../codex-web/skills/talking-head-guide/references/multicam.md

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { lstat, readdir, readFile, readlink, stat } from "node:fs/promises";
+import { readdir, readFile, readlink, stat } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -7,7 +7,7 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), 
 
 // Grok Bot and Cursor load the same Cursor-format packages, and Grok Bot's
 // remote MCP User-Agent matches the Cursor CLI. Each listing therefore declares
-// its own host in a header and hides itself from the other host. Grok Bot 0.78
+// its own host via the transport and hides itself from the other host. Grok Bot 0.78
 // parses only cursor/sand/sandMobile here; grokbot is the current schema name.
 const listings = [
   { source: "grok", name: "chatcut", client: "grok", hiddenFrom: { cursor: "never" } },
@@ -32,8 +32,13 @@ for (const { source, name, client, hiddenFrom } of listings) {
     assert.equal(manifest.name, name);
     assert.deepEqual(manifest.minClientVersions, hiddenFrom);
 
-    const headers = (await readJson(`${source}/mcp.json`)).mcpServers.chatcut.headers;
-    assert.equal(headers["x-chatcut-mcp-client"], client);
+    const { mcpServers } = await readJson(`${source}/mcp.json`);
+    if (source === "grok") {
+      assert.equal(mcpServers.chatcut.headers["x-chatcut-mcp-client"], client);
+      assert.equal(mcpServers.chatcut.url, "https://api.chatcut.io/api/external-mcp/mcp");
+    } else {
+      assert.equal(mcpServers.chatcut_desktop.env.CHATCUT_MCP_CLIENT, client);
+    }
   });
 }
 
@@ -68,31 +73,18 @@ const sameFiles = async (a, b) => {
   }
 };
 
-// Until Cursor gets its own host adapters, share the directories directly so
-// the two listings cannot drift apart.
+// Art is shared. The two transports need separate instructions.
 test("cursor/assets/ mirrors grok/assets/", async () => {
   assert.equal(await readlink(new URL("cursor/assets", root)), "../grok/assets");
   await sameFiles("grok/assets/", "cursor/assets/");
 });
 
-// Grok Bot's cloud-computer browser drops too often for local renders, so only
-// Grok's export guidance is cloud-first; Cursor keeps its own browser-first copy.
-const grokOnlySkills = ["chatcut-plugin-basics", "export"];
-
-test("cursor/skills/ shares every Grok skill except the Grok-only export guidance", async () => {
-  const grokSkills = (await readdir(new URL("grok/skills/", root))).sort();
-  assert.deepEqual((await readdir(new URL("cursor/skills/", root))).sort(), grokSkills);
-  for (const skill of grokSkills) {
-    const cursorSkill = new URL(`cursor/skills/${skill}`, root);
-    if (grokOnlySkills.includes(skill)) {
-      assert.ok((await lstat(cursorSkill)).isDirectory(), `cursor/skills/${skill} is Cursor's own copy`);
-    } else {
-      assert.equal(await readlink(cursorSkill), `../../grok/skills/${skill}`);
-      await sameFiles(`grok/skills/${skill}/`, `cursor/skills/${skill}/`);
-    }
-  }
-  const cursorExport = await readFile(new URL("cursor/skills/export/SKILL.md", root), "utf8");
+test("Cursor loads its own Desktop guidance and Grok retains hosted export", async () => {
+  const cursor = await readFile(new URL("cursor/skills/chatcut-plugin-basics/SKILL.md", root), "utf8");
+  assert.deepEqual(await readdir(new URL("cursor/skills/", root)), ["chatcut-plugin-basics"]);
+  assert.match(cursor, /已连上 ChatCut 桌面端/);
+  assert.match(cursor, /editable project and timeline/);
+  assert.doesNotMatch(cursor, /Grok Bot|browserHandoff|upload-media/);
   const grokExport = await readFile(new URL("grok/skills/export/SKILL.md", root), "utf8");
-  assert.match(cursorExport, /Video and audio default to `renderMode:"local"`/);
   assert.match(grokExport, /Video and audio can render in the cloud or locally/);
 });

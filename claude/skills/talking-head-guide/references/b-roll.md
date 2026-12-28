@@ -1,1 +1,1 @@
-../../../../codex/skills/talking-head-guide/references/b-roll.md
+../../../../codex-web/skills/talking-head-guide/references/b-roll.md

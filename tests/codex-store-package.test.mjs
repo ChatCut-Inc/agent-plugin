@@ -11,7 +11,7 @@ import { stageStorePackage, validateStorePackage } from "../codex-store/build.mj
 const root = fileURLToPath(new URL("../chatcut-desktop-codex-plugin/", import.meta.url));
 const readJson = async (path) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
 const desktop = await readJson("chatcut-desktop-codex-plugin/.codex-plugin/plugin.json");
-const hosted = await readJson("codex/.codex-plugin/plugin.json");
+const hosted = await readJson("codex-web/.codex-plugin/plugin.json");
 const skillPath = "skills/connect-chatcut-desktop/SKILL.md";
 const skill = await readFile(join(root, skillPath), "utf8");
 
@@ -59,7 +59,7 @@ test("the directory keeps its identity, while the separate Git package still ser
   assert.equal(desktop.mcpServers, undefined);
   assert.equal(hosted.name, "chatcut");
   assert.equal(hosted.mcpServers, "./.mcp.json");
-  const web = (await readJson("codex/.mcp.json")).mcpServers.chatcut;
+  const web = (await readJson("codex-web/.mcp.json")).mcpServers.chatcut;
   assert.equal(web.url, "https://api.chatcut.io/api/external-mcp/mcp");
   assert.equal(web.oauth_resource, web.url);
 });

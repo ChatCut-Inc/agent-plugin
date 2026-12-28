@@ -1,1 +1,1 @@
-../../../../codex/skills/shader-gen/references/property-changes.md
+../../../../codex-web/skills/shader-gen/references/property-changes.md

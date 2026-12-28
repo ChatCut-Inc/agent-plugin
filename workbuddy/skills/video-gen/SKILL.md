@@ -1,1 +1,1 @@
-../../../codex/skills/video-gen/SKILL.md
+../../../codex-web/skills/video-gen/SKILL.md

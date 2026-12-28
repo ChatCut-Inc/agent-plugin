@@ -1,1 +1,1 @@
-../../../../codex/skills/create-motion-graphics/references/font-matching.md
+../../../../codex-web/skills/create-motion-graphics/references/font-matching.md

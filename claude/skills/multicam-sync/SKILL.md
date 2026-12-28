@@ -1,1 +1,1 @@
-../../../codex/skills/multicam-sync/SKILL.md
+../../../codex-web/skills/multicam-sync/SKILL.md

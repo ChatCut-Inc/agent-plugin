@@ -1,1 +1,1 @@
-../../../../codex/skills/shader-gen/references/design-principles.md
+../../../../codex-web/skills/shader-gen/references/design-principles.md

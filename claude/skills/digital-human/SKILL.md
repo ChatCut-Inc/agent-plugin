@@ -1,1 +1,1 @@
-../../../codex/skills/digital-human/SKILL.md
+../../../codex-web/skills/digital-human/SKILL.md

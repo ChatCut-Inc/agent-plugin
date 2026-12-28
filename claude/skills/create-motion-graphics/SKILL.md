@@ -1,1 +1,1 @@
-../../../codex/skills/create-motion-graphics/SKILL.md
+../../../codex-web/skills/create-motion-graphics/SKILL.md

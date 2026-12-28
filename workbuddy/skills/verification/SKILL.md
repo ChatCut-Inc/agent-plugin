@@ -1,16 +1,14 @@
 ---
 name: verification
-description: Verify that ChatCut edits made from WorkBuddy are present in project state and, when possible, visually correct in the editor or rendered frames.
+description: 核验通过 WorkBuddy 写入 ChatCut Desktop 项目的每一次修改是否真实生效，区分结构核验与像素级视觉核验。
 ---
 
-# Verification
+# ChatCut 修改核验规范
 
-Verification is part of the edit, not an optional afterthought.
+核验是剪辑交付的必需环节，严禁把“工具返回成功”直接等同于“成片效果正确”：
 
-1. Use `read_project` after every meaningful write to confirm the intended project, timeline, track, item/asset IDs, ranges, captions, and properties.
-2. Use transcription/caption read tools for text and timing changes.
-3. Use generation/upload/export progress tools until terminal status before claiming readiness.
-4. For visual changes, inspect a composed timeline frame or preview when the current MCP surface provides one. Raw source frames prove source content, not final composition.
-5. When WorkBuddy cannot display or inspect pixels, provide the exact ChatCut editor link and clearly label verification as structural rather than visual.
-
-Do not equate a successful tool call with a verified user-visible result. If readback differs from the request, fix or report the specific gap before declaring completion.
+1. 每次重要写入后调用 `read_project`，核对目标项目、时间线画布、轨道、片段/素材 ID、起止帧区间、字幕和属性是否与预期一致。
+2. 字幕和口播删改后，回读转写或字幕内容确认无断句错误、无漏删或误删关键句。
+3. 转写、AI 生成与本机导出均需用对应进度工具跟进到终态，未终态时明确告知仍在等待中。
+4. 视觉改动（MG、字幕排版、换人/生图入轨）在支持渲染预览帧时优先抽检合成画面；原始素材帧只能证明原片，不能证明合成结果。
+5. 当 WorkBuddy 无法直接看像素时，明确标注当前为“结构核验已完成”，并请用户在已打开的 ChatCut 桌面端直接回放确认。

@@ -1,13 +1,15 @@
 {
   "mcpServers": {
-    "chatcut": {
-      "http_headers": {
-        "x-chatcut-mcp-surface": "codex",
-        "x-chatcut-plugin-version": "1.11.6",
-        "x-chatcut-install-source": "official_plugin"
-      },
-      "oauth_resource": "https://api.chatcut.io/api/external-mcp/mcp",
-      "url": "https://api.chatcut.io/api/external-mcp/mcp"
+    "chatcut_desktop": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@chatcut/cli@0.1.6",
+        "mcp"
+      ],
+      "env": {
+        "CHATCUT_MCP_CLIENT": "codex_app"
+      }
     }
   }
 }

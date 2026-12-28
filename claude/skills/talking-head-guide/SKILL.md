@@ -1,1 +1,1 @@
-../../../codex/skills/talking-head-guide/SKILL.md
+../../../codex-web/skills/talking-head-guide/SKILL.md

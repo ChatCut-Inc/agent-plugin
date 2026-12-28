@@ -6,7 +6,7 @@ user-invocable: true
 
 # Video Translation for WorkBuddy
 
-Create a new localized video asset from an existing project video using the hosted ChatCut MCP **`video_translation`** tool. Treat speech translation, dubbing, voice preservation, lip synchronization, transcript review, explicit cost confirmation, generation, and verification as one workflow.
+Create a new localized video asset from an existing project video using the Desktop ChatCut MCP **`video_translation`** tool. Treat speech translation, dubbing, voice preservation, lip synchronization, transcript review, explicit cost confirmation, generation, and verification as one workflow.
 
 In WorkBuddy, all structured choices, transcript reviews, and paid confirmations happen through **ordinary chat or WorkBuddy's host-native `AskUserQuestion`** (per `widget-forms`). Never emit ChatCut-only embedded widget form tags (such as raw textarea or visual-picker widgets), and never reject a user's ordinary chat reply.
 
@@ -66,10 +66,10 @@ Do not omit lip-sync when the source has a visible speaker. Do not relabel audio
 
 ## Live Hosted Tool Contract (`video_translation`)
 
-Use the connected hosted MCP tool **`video_translation`** (do not call a `submit_*` alias) and follow the exact live tool schema exposed in the current WorkBuddy session:
+Use the connected Desktop MCP tool **`video_translation`** (do not call a `submit_*` alias) and follow the exact live tool schema exposed in the current WorkBuddy session:
 
 - `action` is required on every call.
-- **Default hosted workflow (`engine: "heygen"` or omitted)**: supports both lip-sync (`audioOnly: false`) and audio-only (`audioOnly: true`) via an editable draft task:
+- **Default Desktop workflow (`engine: "heygen"` or omitted)**: supports both lip-sync (`audioOnly: false`) and audio-only (`audioOnly: true`) via an editable draft task:
   - `action: "list_languages"` — read-only live language catalog (no credits, no project required).
   - `action: "prepare"` — creates a draft task (`sourceAssetId`, `targetLanguage`, optional `sourceTranscriptSrt`, `keepDuration`, `name`), or updates an existing draft atomically (`taskId`, `expectedRevision`, `targetTranscriptSrt`, optional `sourceTranscriptSrt`, `name`).
   - `action: "get"` — read-only task inspection (`taskId`); returns `status` (`preparing`, `ready`, `failed`, `submitting`, `submitted`), `revision`, `sourceTranscriptSrt`, `targetTranscriptSrt`, `originalSourceTranscriptSrt`, capability flags (`sourceCorrectionSupported`, `providerSourceRetranslationSupported`), and live `generationCreditEstimates` (`{ audioOnly, lipsync, durationSeconds }`).
@@ -84,10 +84,9 @@ Use the connected hosted MCP tool **`video_translation`** (do not call a `submit
 3. **Choose the treatment:**
    - **Lip-sync (`audioOnly: false`)**: translated dubbing preserving original speaker voice(s) plus synchronized mouth movements. Requires complete source-transcript review in steps 4–6 before paid generation.
    - **Audio-only (`audioOnly: true`)**: translated dubbing preserving original speaker voice(s) while keeping the picture untouched. Prefer this for screen recordings, voice-over footage, or transparent WebM where alpha preservation matters. **Audio-only exception**: skip the mandatory lip-sync source-transcript review in steps 4–5 unless the user explicitly asks to proofread or edit the script (and never require or pass `reviewedSourceTranscript` if on a legacy schema); proceed to draft/quote preparation and explicit cost confirmation in step 7.
-4. **Read the complete source transcript via hosted `read_script` (for lip-sync, or when the user asks to review/edit the script).**
+4. **Read the complete source transcript via Desktop `read_script` (for lip-sync, or when the user asks to review/edit the script).**
    - If word-level transcription is not ready yet, call `trigger_transcript` (or check `read_project` `view: "assets"` / `manage_transcript` per `transcription`) and wait with `track_progress(action: "wait", target: "transcription", assetIds: ...)`.
-   - Call **`read_script`**. On hosted external MCP, `read_script` returns both `timelineMd` and every complete read-only source transcript (`library/<slug>.md`) **inline** in the tool result (`### library/<slug>.md (read-only)` and `structuredContent.libraryDocs`) without writing files to local disk.
-   - Read the matching source video's complete inline `library/<slug>.md` document directly from `read_script`. Do not use editable `timeline.md`, do not look for local `library/*.md` files on disk, and **never substitute partial `inspect_asset` transcript ranges for `read_script`**.
+   - Call **`read_script`** and read the matching source's complete canonical `library/<slug>.md`. Use the returned document path or inline `structuredContent.libraryDocs` as provided by this Desktop version. Never substitute the editable timeline or partial `inspect_asset` ranges. If the source cannot be read, stop and recover access before review.
 5. **Present the complete source text for review in WorkBuddy chat or `AskUserQuestion` (lip-sync required).**
    - Load `widget-forms`. Strip internal `[sN]` addresses, segment IDs, speaker-rendering syntax, word indices, and timestamps, keeping **one recognized transcript segment per line in source order**.
    - Verify the transcript is non-empty and both the first and last non-empty source segments are present before sending; never display placeholders or partial excerpts.
@@ -95,7 +94,7 @@ Use the connected hosted MCP tool **`video_translation`** (do not call a `submit
    - **Stop here and wait for the user's actual reply. Never call paid generation in the same turn that presents the transcript.**
 6. **Preserve the user's reviewed transcript verbatim and prepare/update the draft.**
    - Treat the user's reply in chat or `AskUserQuestion` as the authoritative reviewed source wording; preserve their exact wording, punctuation, and order verbatim without paraphrasing or silently normalizing edits.
-   - On the live hosted `prepare` / `get` / `generate` schema (default `engine: "heygen"`):
+   - On the live Desktop `prepare` / `get` / `generate` schema (default `engine: "heygen"`):
      - Confirm the target video, target language, and treatment scope before calling `video_translation({ action: "prepare", sourceAssetId, targetLanguage, keepDuration?, name? })` (note: external MCP `prepare` may incur provider preprocessing charges; never silently create multiple variants).
      - Inspect the task with `video_translation({ action: "get", taskId })` until `status` is `"ready"` (keep the same `taskId` across retries or interruptions; never start a second task blindly).
      - Compare the user's reviewed source text against `sourceTranscriptSrt`. If the user made any source corrections, apply their exact wording to `sourceTranscriptSrt` (preserving cue structure/timing) AND update `targetTranscriptSrt` accordingly, then save both atomically via `video_translation({ action: "prepare", taskId, expectedRevision, sourceTranscriptSrt, targetTranscriptSrt })` so `revision` advances cleanly. If the user asked to review/edit the translation, share the readable target wording from `get` in chat/native question and save any target edits with `expectedRevision` and `targetTranscriptSrt`. Never render an unchanged translation after a source correction, and never reuse a stale `revision`.
@@ -110,7 +109,7 @@ Use the connected hosted MCP tool **`video_translation`** (do not call a `submit
      - The **live credit estimate** from `video_translation({ action: "get", taskId })` (`generationCreditEstimates.lipsync` or `generationCreditEstimates.audioOnly`, or from `estimate_generation` when using `engine: "seed-audio-1.5"`). If live pricing is unavailable, do not submit paid generation.
    - **Stop and wait for explicit confirmation.** Do not submit in the same turn, and never resubmit after a denial.
 8. **Submit generation.**
-   - On the live hosted default schema: call `video_translation({ action: "generate", taskId, revision, audioOnly, name? })` with the exact authorized `revision` and explicit `audioOnly` boolean (`false` for lip-sync, `true` for audio-only).
+   - On the live Desktop default schema: call `video_translation({ action: "generate", taskId, revision, audioOnly, name? })` with the exact authorized `revision` and explicit `audioOnly` boolean (`false` for lip-sync, `true` for audio-only).
    - On `engine: "seed-audio-1.5"`: call `video_translation({ action: "generate", engine: "seed-audio-1.5", sourceAssetId, targetLanguage, audioOnly: true, ... })` with only the confirmed options.
    - On timeout or unknown outcome, recover the same `taskId` with `action: "get"` before retrying; never start a duplicate paid task blindly.
 9. **Track and verify.**

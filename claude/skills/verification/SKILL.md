@@ -1,1 +1,1 @@
-../../../codex/skills/verification/SKILL.md
+../../../codex-web/skills/verification/SKILL.md

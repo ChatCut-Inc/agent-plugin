@@ -1,13 +1,13 @@
 {
-  "name": "chatcut",
-  "version": "1.11.6",
-  "description": "Edit and package talking-head videos, create motion graphics, and generate images, video clips, voiceovers and music as editable ChatCut projects from Codex.",
+  "name": "chatcut-local",
+  "version": "1.12.0",
+  "description": "Edit videos from Codex in local ChatCut Desktop over stdio. Open a project, cut footage, add captions and motion graphics, and export on this computer.",
   "author": {
     "name": "ChatCut",
     "email": "dev@chatcut.io",
     "url": "https://chatcut.io"
   },
-  "homepage": "https://chatcut.io",
+  "homepage": "https://chatcut.io/desktop",
   "repository": "https://github.com/ChatCut-Inc/agent-plugin.git",
   "license": "Apache-2.0",
   "keywords": [
@@ -36,13 +36,13 @@
   "skills": "./skills/",
   "extensions": {
     "com.openai": {
-      "onboardingSkill": "./skills/get-started/SKILL.md"
+      "onboardingSkill": "./skills/connect-chatcut-local/SKILL.md"
     }
   },
   "interface": {
-    "displayName": "ChatCut",
-    "shortDescription": "Edit, animate & generate video",
-    "longDescription": "Turn raw footage into a finished video without leaving the chat. ChatCut works on a real multi-track timeline, so every cut, caption, graphic and generated clip stays editable in the ChatCut editor.\n\nTalking-head editing and packaging\n- Remove pauses, filler words, false starts and repeated takes.\n- Add styled, animated captions with keyword highlights, plus B-roll, music and sound effects.\n- Reframe for vertical and cut long videos into shorts for TikTok, Reels or Shorts.\n\nMotion graphics\n- Animated titles, key-point callouts, lower thirds, charts and end cards, designed for your footage and editable afterwards.\n\nAI asset generation\n- Generate images, video clips, voiceovers, music and sound effects, and place them straight on your timeline.\n- Translate and dub videos, and create AI presenter videos.\n\nExport an MP4 and check the result frame by frame before you share it. Works with local files, attachments and links. Projects are saved to your ChatCut account, so you can keep refining them in the editor by hand or by chat.",
+    "displayName": "ChatCut Local",
+    "shortDescription": "Edit with ChatCut Desktop",
+    "longDescription": "Work in an editable ChatCut Desktop timeline on this computer. Import local media, cut speech, add captions, create motion graphics and export files. Requires Node.js 22+ and ChatCut Desktop. Sign in inside Desktop for account features. Existing Web projects stay in ChatCut Web.",
     "developerName": "ChatCut",
     "category": "Creativity",
     "capabilities": [
@@ -61,5 +61,6 @@
     "brandColor": "#111827",
     "composerIcon": "./assets/logo-light.png",
     "logo": "./assets/logo-light.png"
-  }
+  },
+  "requires_local_executor": true
 }

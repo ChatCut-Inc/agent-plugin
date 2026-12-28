@@ -1,1 +1,1 @@
-../../../../codex/skills/create-motion-graphics/references/overlay-composition.md
+../../../../codex-web/skills/create-motion-graphics/references/overlay-composition.md

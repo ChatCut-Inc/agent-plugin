@@ -1,1 +1,1 @@
-../../../../codex/skills/shader-gen/examples/page-curl.md
+../../../../codex-web/skills/shader-gen/examples/page-curl.md

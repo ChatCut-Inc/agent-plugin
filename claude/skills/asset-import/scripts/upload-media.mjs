@@ -1,1 +1,1 @@
-../../../../codex/skills/asset-import/scripts/upload-media.mjs
+../../../../codex-web/skills/asset-import/scripts/upload-media.mjs
