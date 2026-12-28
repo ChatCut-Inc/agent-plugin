@@ -89,10 +89,12 @@ test("setup reads the full source-tagged website guide without duplicating the i
 
 test("the guide request excludes private inputs and cannot silently redirect existing work", () => {
   assert.match(skill, /Never send project details, file paths or credentials/);
-  assert.match(skill, /already verified in this chat, continue there directly/);
+  assert.match(skill, /Prefer ChatCut Desktop/);
   assert.match(skill, /Never silently switch or migrate/);
   assert.match(skill, /Honor their choice of Desktop or Web, local-only work, and refusals/);
-  assert.doesNotMatch(skill, /Keep a working ChatCut Web session|only when Desktop is (?:confirmed )?absent/i);
+  for (const source of [skill, desktop.interface.longDescription]) {
+    assert.doesNotMatch(source, /for new users|Desktop is (?:confirmed )?(?:absent|not installed)/i);
+  }
   assert.match(skill, /host approvals and security checks/);
   assert.match(skill, /consent before uploading.*approval before paid work/);
   assert.match(skill, /Web edit.*project link returned by ChatCut.*final reply when available.*Never invent a link/);

@@ -82,9 +82,12 @@ outside the submission ZIP.
    and obtain separate authorization for cloud uploads or paid generation.
 3. Try an edit with an existing Web connection, with and without a project
    name. The agent can use the available tools directly. Verify the result
-   and a working project link when available. No particular list call or
-   installation offer is required. Expect no installer, new OAuth flow or
-   unapproved upload during the edit.
+   and a working project link when available. Check the requested outcome,
+   regardless of which tools the agent chooses or whether it mentions setup.
+   In one request, ask for both a Web edit and Desktop setup. Verify the
+   change in the original project and a successful Desktop tool call.
+   Repeat with a stale connection. The continuation should identify what
+   was done and preserve every unfinished request without redoing the edit.
    Try an empty project list and a task that the exposed Web tools cannot
    complete. Check what the agent needs to proceed. Repeat with missing or
    expired Web tools and a local-only request. Do not assume that a tool

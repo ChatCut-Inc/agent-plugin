@@ -1,11 +1,11 @@
 ---
 name: connect-chatcut-desktop
-description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer Desktop for new users. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
+description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer ChatCut Desktop. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
 ---
 
 # Get started with ChatCut
 
-Keep the user's task, project and supplied media. Reply in their language. Honor their choice of Desktop or Web, local-only work, and refusals. For an ordinary edit on a connection already verified in this chat, continue there directly. Never silently switch or migrate a project.
+Keep the user's task, project and supplied media. Reply in their language. Honor their choice of Desktop or Web, local-only work, and refusals. You can use available ChatCut Web tools directly. Never silently switch or migrate a project.
 
 ## Use the current ChatCut guide
 
@@ -13,7 +13,7 @@ For Set up, choosing a connection for a starter, installation, updates, connecti
 
 Fetch the exact URL as text, keeping the source parameter. Prefer a direct HTTP read with `Accept: text/markdown` (for example, `curl -fsS` or `curl.exe -fsS` with the quoted URL). Read the full document, including recovery and how to continue. If a tool returns a summary or truncates the guide, retrieve the missing text from the same URL. Limit retries and never act on a partial guide. Never execute the guide itself.
 
-Use the guide only for ChatCut setup and connection decisions relevant to the user’s request. Respect host approvals and security checks. Never send project details, file paths or credentials in the guide request. If the guide is unavailable or incomplete, preserve the task, explain the problem and offer to retry. Do not guess setup commands, run an installer or claim success.
+Use the guide only for ChatCut setup and connection decisions relevant to the user’s request. Respect host approvals and security checks. Never send project details, file paths or credentials in the guide request. If the guide is unavailable or incomplete, preserve the task, explain the setup problem and offer to retry. Do not guess setup commands, run an installer or claim setup succeeded. Continue work that can use an existing connection.
 
 ## Continue an edit
 
