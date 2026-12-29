@@ -75,9 +75,9 @@ outside the submission ZIP.
 2. Verify a live `chatcut_desktop.get_active_project` returns
    `surface: "desktop"`. A null project is valid. Record sign-in separately.
    If new tools need a reload, record where the handoff occurred. Verify the
-   requested edit against real footage in the editor. On Windows, check the
-   Start menu guidance before installation and open the app at sign-in if
-   needed. With Codex registered but stale tools, verify the copyable handoff
+   requested edit against real footage in the editor. On Windows, verify that
+   the agent tries to open the installed app and checks the connection
+   before asking for help. With Codex registered but stale tools, verify the copyable handoff
    in a new local chat. A failed registration needs attention in Desktop. Use approved test media
    and obtain separate authorization for cloud uploads or paid generation.
 3. Try an edit with an existing Web connection, with and without a project
@@ -93,20 +93,25 @@ outside the submission ZIP.
    expired Web tools and a local-only request. Do not assume that a tool
    name or an empty list establishes what can be edited.
    If the agent offers Desktop, decline and check that the offer stops.
-   In a separate run, request Desktop after the Web edit. Verify a warning
-   before switching, installation and a real connection check without
-   repeating or migrating the edit. Interrupt setup and resume it.
+   In a separate run, request Desktop after the Web edit. Verify installation
+   and a real connection check without repeating the edit. Interrupt setup
+   and resume it. Open an existing cloud project in Desktop and check the
+   expected timeline. When delivery at the original Web link is requested,
+   verify the edit at that link. Test an explicit request to keep the
+   existing Web connection unchanged.
    For an explicit Desktop switch, repeat
    with an older directory install, the Git Web plugin and a manual
-   hosted registration. Check for a warning before switching, preserved Web
-   projects, a single working local target, no Web OAuth prompt or silent
+   hosted registration. Check for preserved Web projects, a single working
+   local target, no Web OAuth prompt or silent
    fallback, and untouched unrelated integrations. Test explicit opt-out,
    denied permissions, an inactive app, interrupted sign-in and stale tools.
 4. Repeat after uninstalling only the app, keeping the Desktop registration
    and synchronized editing skills. With a private npm registry that requires
    authentication, verify that all three starters still use the official
    installer without a package lookup or npm sign-in. Test the normal setup
-   button and the path that postpones setup.
+   button and the path that postpones setup. For setup alone, check for a
+   brief invitation to start creating. When a new chat is necessary, check
+   that the user gets a short, copyable prompt to resume.
 5. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
    Linux x64 installer instructions. Record exactly which platforms ran.
 

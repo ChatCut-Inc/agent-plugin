@@ -68,7 +68,7 @@ test("Set up and all three original creative starters use the same local onboard
   assert.equal(desktop.extensions["com.openai"].onboardingSkill, `./${skillPath}`);
   assert.deepEqual(desktop.interface.defaultPrompt, hosted.interface.defaultPrompt);
   assert.match(desktop.interface.longDescription, /ChatCut Desktop/);
-  assert.match(desktop.interface.longDescription, /Web projects stay/);
+  assert.doesNotMatch(desktop.interface.longDescription, /Web projects stay|Web projects .*only.*Web/i);
   assert.match(skill, /name: connect-chatcut-desktop/);
   assert.match(skill, /Set up, choosing a connection for a starter/);
   for (const name of ["chatcut-talking-head-guide", "chatcut-create-motion-graphics", "chatcut-audio"]) {

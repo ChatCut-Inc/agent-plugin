@@ -12,6 +12,6 @@ ChatCut Desktop installer through the host's permission flow and helps you
 finish sign-in. ChatCut Desktop registers its own `chatcut_desktop` MCP server
 and supplies the editing skills. You can adjust the result in the editor.
 
-Your Web projects stay in ChatCut Web. Connecting Desktop may disable a hosted
-connection or replace a separately installed Web plugin in this agent. The
-[Git marketplace package](../codex/) remains available for explicit Web use.
+You can open a cloud project in Desktop and continue editing a local copy.
+For changes your collaborators need to see at the original Web link, use
+the [Web plugin](../codex/) to edit and check that project.
