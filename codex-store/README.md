@@ -2,8 +2,9 @@
 
 Build an update to the existing **ChatCut** entry (`chatcut-desktop`, dashboard
 ID in `listing.json`). The [Desktop package](../chatcut-desktop-codex-plugin/)
-owns the directory manifest and setup skill. Its three creative tasks follow
+owns the directory manifest and setup skill. Its three creative tasks and listing copy follow
 [the original listing update](https://github.com/ChatCut-Inc/agent-plugin/pull/40).
+Only the project storage clause differs because Desktop saves edits locally.
 The separate Git marketplace entry `chatcut@chatcut-inc` still serves ChatCut Web.
 
 ## Build and inspect
