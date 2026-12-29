@@ -5,7 +5,7 @@ description: "Use first for ChatCut setup and all three creative starters in a l
 
 # Get started with ChatCut
 
-Keep the user's task, project and supplied media. Reply in their language. Honor their choice of Desktop or Web, local-only work, and refusals. You can use available ChatCut Web tools directly. Never silently switch or migrate a project.
+Keep the user's task, project and supplied media. Reply in their language. Honor their choice of Desktop or Web, local-only work, and refusals. Never silently switch or migrate a project.
 
 ## Use the current ChatCut guide
 
