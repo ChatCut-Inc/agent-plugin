@@ -109,9 +109,10 @@ outside the submission ZIP.
    and synchronized editing skills. With a private npm registry that requires
    authentication, verify that all three starters still use the official
    installer without a package lookup or npm sign-in. Test the normal setup
-   button and the path that postpones setup. For setup alone, check for a
-   brief invitation to start creating. When a new chat is necessary, check
-   that the user gets a short, copyable prompt to resume.
+   button and the path that postpones setup. For setup alone, verify that
+   the agent introduces video editing, motion graphics and asset generation,
+   then asks what materials the user has and what they want to make. If a
+   new chat is needed, check that the complete creation brief is ready to copy.
 5. Check macOS Apple Silicon and Intel, Windows x64 and supported graphical
    Linux x64 installer instructions. Record exactly which platforms ran.
 

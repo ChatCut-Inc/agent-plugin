@@ -13,5 +13,3 @@ finish sign-in. ChatCut Desktop registers its own `chatcut_desktop` MCP server
 and supplies the editing skills. You can adjust the result in the editor.
 
 You can open a cloud project in Desktop and continue editing a local copy.
-For changes your collaborators need to see at the original Web link, use
-the [Web plugin](../codex/) to edit and check that project.
