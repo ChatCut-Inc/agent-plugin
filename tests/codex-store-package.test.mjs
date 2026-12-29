@@ -68,14 +68,8 @@ test("Set up and all three original creative starters use the same local onboard
   assert.equal(desktop.extensions["com.openai"].onboardingSkill, `./${skillPath}`);
   assert.deepEqual(desktop.interface.defaultPrompt, hosted.interface.defaultPrompt);
   assert.equal(desktop.interface.shortDescription, hosted.interface.shortDescription);
-  assert.equal(
-    desktop.interface.longDescription,
-    hosted.interface.longDescription.replace(
-      "Projects are saved to your ChatCut account",
-      "ChatCut Desktop saves projects locally",
-    ),
-  );
-  assert.match(desktop.interface.longDescription, /ChatCut Desktop saves projects locally/);
+  assert.match(desktop.interface.longDescription, /ChatCut Desktop/);
+  assert.doesNotMatch(desktop.interface.longDescription, /Projects are saved to your ChatCut account|Web projects stay on Web/i);
   assert.match(skill, /name: connect-chatcut-desktop/);
   assert.match(skill, /Set up, choosing a connection for a starter/);
   for (const name of ["chatcut-talking-head-guide", "chatcut-create-motion-graphics", "chatcut-audio"]) {
