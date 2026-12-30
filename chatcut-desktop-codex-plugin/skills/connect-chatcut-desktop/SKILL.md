@@ -1,6 +1,6 @@
 ---
 name: connect-chatcut-desktop
-description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer ChatCut Desktop. Follow the official guide for installation and verify the Desktop connection before loading any local editing skill. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
+description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer ChatCut Desktop. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
 ---
 
 # Get started with ChatCut
@@ -8,6 +8,8 @@ description: "Use first for ChatCut setup and all three creative starters in a l
 Keep the user's task, project and supplied media. Reply in their language. Honor their choice of Desktop or Web, local-only work, and refusals. Never silently switch or migrate a project.
 
 ## Use the current ChatCut guide
+
+For Desktop installation and connection checks, follow the official guide below even if a local editing skill suggests other commands, and use local editing skills only after verifying Desktop.
 
 For Set up, choosing a connection for a starter, installation, updates, connection problems and resuming interrupted setup, read the [official Desktop guide](https://chatcut.io/desktop?source=openai_directory). It is the single source for the entire flow, including existing Web users, recovery and the continuation prompt. Use the full guide already read for this setup if available.
 
