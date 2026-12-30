@@ -1,6 +1,6 @@
 ---
 name: connect-chatcut-desktop
-description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer ChatCut Desktop. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
+description: "Use first for ChatCut setup and all three creative starters in a local chat. Prefer ChatCut Desktop. Follow the official guide for installation and verify the Desktop connection before loading any local editing skill. Connect, switch or troubleshoot ChatCut, then continue editing talking-head videos, pauses and fillers, animated captions, titles, callouts, end cards, voiceovers or video remakes."
 ---
 
 # Get started with ChatCut

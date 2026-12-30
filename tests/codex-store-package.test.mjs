@@ -77,6 +77,12 @@ test("Set up and all three original creative starters use the same local onboard
   }
 });
 
+test("the skill catalog tells starters to verify Desktop before loading local editing skills", () => {
+  // Codex can select multiple skills before reading their bodies.
+  const description = skill.match(/^description: (.+)$/m)?.[1] ?? "";
+  assert.match(description, /official guide.*verify the Desktop connection before loading any local editing skill/);
+});
+
 test("setup reads the full source-tagged website guide without duplicating the installer or recovery flow", () => {
   assert.deepEqual(skill.match(/https?:\/\/[^\s)]+/g), [
     "https://chatcut.io/desktop?source=openai_directory",
