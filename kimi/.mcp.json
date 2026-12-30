@@ -9,7 +9,8 @@
       ],
       "env": {
         "CHATCUT_MCP_CLIENT": "kimi_work"
-      }
+      },
+      "startupTimeoutMs": 90000
     }
   }
 }

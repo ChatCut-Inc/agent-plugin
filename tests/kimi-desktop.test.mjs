@@ -13,13 +13,33 @@ test("Kimi Work uses the same attributed local command in both plugin formats", 
       command: "npx",
       args: ["-y", "@chatcut/cli@0.1.6", "mcp"],
       env: { CHATCUT_MCP_CLIENT: "kimi_work" },
+      startupTimeoutMs: 90_000,
     },
   });
   assert.deepEqual(plugin.mcpServers, config.mcpServers);
   assert.equal(plugin.interface.hostKind, "local");
-  assert.ok(!plugin.interface.capabilities.includes("OAuth"));
+  assert.ok(!("capabilities" in plugin.interface));
   assert.deepEqual(plugin.interface.platforms, ["macos", "windows"]);
   assert.ok(`mcp__plugin-${plugin.name}_chatcut_desktop__get_active_project`.length <= 64);
+});
+
+test("Kimi Personal names both the local server and its skill in English and Chinese", async () => {
+  const plugin = await json("kimi/kimi.plugin.json");
+  const ui = plugin.interface;
+  assert.equal(ui.defaultLocale, "en-US");
+  assert.equal(ui.locales, "./locales/");
+  const zh = await json("kimi/locales/zh-CN.json");
+  for (const locale of [ui, zh]) {
+    assert.ok(locale.tryPrompts[0].trim());
+    assert.deepEqual(Object.keys(locale.mcpOverrides), Object.keys(plugin.mcpServers));
+    for (const item of [
+      locale.mcpOverrides.chatcut_desktop,
+      locale.skillOverrides["connect-chatcut-desktop-kimi"],
+    ]) {
+      assert.ok(item.displayName.trim());
+      assert.ok(item.description.trim());
+    }
+  }
 });
 
 test("Kimi exposes a distinct hosted plugin for existing Web projects", async () => {

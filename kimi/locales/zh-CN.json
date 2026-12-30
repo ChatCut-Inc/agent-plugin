@@ -1,0 +1,21 @@
+{
+  "displayName": "ChatCut Desktop",
+  "shortDescription": "剪辑本地视频",
+  "longDescription": "使用 ChatCut 桌面端剪辑本地视频并检查时间线。",
+  "developerName": "ChatCut",
+  "tryPrompts": [
+    "请用 ChatCut 桌面端插件读取一次当前项目状态并告诉我结果，不要修改项目。"
+  ],
+  "mcpOverrides": {
+    "chatcut_desktop": {
+      "displayName": "ChatCut Desktop",
+      "description": "连接这台电脑上的 ChatCut，读取和剪辑本地项目。"
+    }
+  },
+  "skillOverrides": {
+    "connect-chatcut-desktop-kimi": {
+      "displayName": "连接 ChatCut 桌面端",
+      "description": "核对当前项目并按本地流程剪辑。"
+    }
+  }
+}

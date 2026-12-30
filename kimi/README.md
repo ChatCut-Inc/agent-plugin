@@ -12,7 +12,7 @@ Use this plugin for local projects on the computer running Kimi Work and [ChatCu
 
 ## If the tool is missing
 
-- On a slow first download Kimi Work 3.2.35 can time out after 30 seconds. With your approval, run `npx -y @chatcut/cli@0.1.6 --version` once on the same computer using the same npm cache as Kimi. On Windows PowerShell use `npx.cmd`. Wait for `0.1.6` before starting a new task and selecting the plugin with `/`. A different npm cache will not prepare Kimi's copy.
+- In Kimi Work 3.2.35 a slow first download timed out after 30 seconds. This plugin requests 90 seconds for startup. If the host still times out, prepare the package first. With your approval, run `npx -y @chatcut/cli@0.1.6 --version` once on the same computer using the same npm cache as Kimi. On Windows PowerShell use `npx.cmd`. Wait for `0.1.6` before starting a new task and selecting the plugin with `/`. A different npm cache will not prepare Kimi's copy.
 - If Kimi reports an unregistered tool, select the plugin explicitly in the new task. Ask for the active project by purpose. Kimi can shorten tool names. Use the name from its tool list and invoke the plugin directly.
 - If only setup tools appear, check Desktop's status and any pending connection approval. Keep other servers and deliberate opt-outs intact. If access still fails, report the original error and the installed versions.
 
