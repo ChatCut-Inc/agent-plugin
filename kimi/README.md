@@ -5,7 +5,7 @@ Use this plugin for local projects on the computer running Kimi Work and [ChatCu
 ## Install
 
 1. Open ChatCut Desktop on macOS 13+ or Windows x64. The local connector runs `npx -y @chatcut/cli@0.1.6 mcp` with `CHATCUT_MCP_CLIENT=kimi_work`. It needs Node.js 22+ and npx available to Kimi. Kimi Work may use its own Node installation.
-2. In Kimi Work, type `/`, select **Plugin Builder** and give it the folder URL `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`. Keep the local `chatcut_desktop` server, command, arguments and environment from the manifest.
+2. In Kimi Work, type `/`, select **Plugin Builder** and give it the folder URL `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`. Ask it to **register this existing native Kimi plugin unchanged** in your personal market. Re-converting `kimi.plugin.json` can drop localized labels and starter prompts. Check the local `chatcut_desktop` command and environment before approval.
 3. Open **Plugins → Personal** (插件 → 个人), select **ChatCut Desktop** and review the installation prompt. Kimi may count plugin requests against your plan.
 4. Start a **new task**, choose **Manual approval** (手动批准), type `/` and select **ChatCut Desktop**. Ask it to use the plugin's active project tool once and report the surface and project ID. Approve only the expected read with empty arguments.
 5. A successful read returns `surface: "desktop"`. A null project ID means no project is selected. A Connected label alone does not verify access. Sign in inside ChatCut Desktop for account features.
