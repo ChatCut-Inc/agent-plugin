@@ -1,1 +1,1 @@
-../../../codex/skills/known-errors/SKILL.md
+../../../codex-web/skills/known-errors/SKILL.md

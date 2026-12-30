@@ -1,1 +1,1 @@
-../../../../codex/skills/voice/references/fix-spoken-mistakes.md
+../../../../codex-web/skills/voice/references/fix-spoken-mistakes.md

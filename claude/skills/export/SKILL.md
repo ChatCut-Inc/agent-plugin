@@ -1,1 +1,1 @@
-../../../codex/skills/export/SKILL.md
+../../../codex-web/skills/export/SKILL.md

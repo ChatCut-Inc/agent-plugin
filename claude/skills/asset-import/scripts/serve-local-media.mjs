@@ -1,1 +1,1 @@
-../../../../codex/skills/asset-import/scripts/serve-local-media.mjs
+../../../../codex-web/skills/asset-import/scripts/serve-local-media.mjs

@@ -1,1 +1,1 @@
-../../../../codex/skills/video-gen/references/minimax-h3.md
+../../../../codex-web/skills/video-gen/references/minimax-h3.md

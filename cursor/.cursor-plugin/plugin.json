@@ -1,8 +1,8 @@
 {
   "name": "chatcut-cursor",
   "displayName": "ChatCut",
-  "version": "1.10.20",
-  "description": "Let Cursor agents create and edit videos in ChatCut through natural-language requests, with editable timelines, captions, motion graphics, media generation, and export.",
+  "version": "1.12.0",
+  "description": "Use ChatCut Desktop from Cursor to edit local footage, add captions and motion graphics, generate media and export an editable project.",
   "minClientVersions": {
     "grokbot": "never",
     "sand": "never",
@@ -12,7 +12,7 @@
     "name": "ChatCut",
     "email": "dev@chatcut.io"
   },
-  "homepage": "https://chatcut.io",
+  "homepage": "https://chatcut.io/desktop",
   "repository": "https://github.com/ChatCut-Inc/agent-plugin.git",
   "license": "Apache-2.0",
   "keywords": [

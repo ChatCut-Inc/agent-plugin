@@ -1,1 +1,1 @@
-../../../../codex/skills/talking-head-guide/references/other-a-roll-editing-scenarios.md
+../../../../codex-web/skills/talking-head-guide/references/other-a-roll-editing-scenarios.md

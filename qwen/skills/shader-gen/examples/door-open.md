@@ -1,1 +1,1 @@
-../../../../codex/skills/shader-gen/examples/door-open.md
+../../../../codex-web/skills/shader-gen/examples/door-open.md

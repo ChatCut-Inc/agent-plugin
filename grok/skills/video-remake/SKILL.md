@@ -1,1 +1,1 @@
-../../../codex/skills/video-remake/SKILL.md
+../../../codex-web/skills/video-remake/SKILL.md

@@ -55,7 +55,7 @@ yourself.
      without retrying or substituting another voice.
   2. Resolve a clean 10–180s (`<= 25 MiB`) **project audio asset**
      (`sourceAssetId`) from this speaker's clear passage in the current project
-     (on hosted Web MCP, `manage_voice action:"clone"` requires an audio asset
+     (on Desktop MCP, `manage_voice action:"clone"` requires an audio asset
      ID—extract/export the clean audio segment and import it as a project audio
      asset first when the source is a video or detached timeline audio). Ask the
      user to record or attach a new audio sample only when the current project

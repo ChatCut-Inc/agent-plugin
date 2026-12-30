@@ -1,1 +1,1 @@
-../../../../codex/skills/video-gen/references/omni.md
+../../../../codex-web/skills/video-gen/references/omni.md

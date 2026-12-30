@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const canonical = await read("codex/skills/video-remake/SKILL.md");
+const canonical = await read("codex-web/skills/video-remake/SKILL.md");
 
 test("top-level video-remake skill is packaged across every generation-capable host", async () => {
   assert.match(canonical, /^---\r?\nname: video-remake\r?\ndescription: /);
@@ -19,17 +19,16 @@ test("top-level video-remake skill is packaged across every generation-capable h
   for (const host of ["claude", "grok", "kimi", "qwen", "workbuddy"]) {
     assert.equal(
       await readlink(new URL(`${host}/skills/video-remake/SKILL.md`, root)),
-      "../../../codex/skills/video-remake/SKILL.md",
+      "../../../codex-web/skills/video-remake/SKILL.md",
       `${host} symlinks canonical video-remake`,
     );
     assert.equal(await read(`${host}/skills/video-remake/SKILL.md`), canonical);
   }
 
-  assert.equal(
-    await readlink(new URL("cursor/skills/video-remake", root)),
-    "../../grok/skills/video-remake",
-  );
-  assert.equal(await read("cursor/skills/video-remake/SKILL.md"), canonical);
+  for (const path of ["cursor/skills/chatcut-plugin-basics", "codex/skills/connect-chatcut-local"]) {
+    // Local plugins use the catalog shipped with Desktop, not a hosted Skill.
+    assert.match(await read(`${path}/SKILL.md`), /chatcut-viral-video-cloner/);
+  }
 
   // Antigravity refuses symlinks escaping the plugin root during `agy plugin install`.
   const agyInfo = await lstat(new URL("antigravity/skills/video-remake/SKILL.md", root));
@@ -55,7 +54,7 @@ test("WorkBuddy and Qwen manifests and WorkBuddy agent register top-level video-
 
 test("top-level plugin basics, desktop connect skills, and video-gen route remakes to video-remake / chatcut-viral-video-cloner", async () => {
   for (const basicsPath of [
-    "codex/skills/chatcut-plugin-basics/SKILL.md",
+    "codex-web/skills/chatcut-plugin-basics/SKILL.md",
     "claude/skills/chatcut-plugin-basics-claude/SKILL.md",
     "antigravity/skills/chatcut-plugin-basics/SKILL.md",
   ]) {
@@ -79,7 +78,7 @@ test("top-level plugin basics, desktop connect skills, and video-gen route remak
   assert.match(doubao, /chatcut-viral-video-cloner/);
   assert.match(doubao, /submit_video_remake/);
 
-  for (const host of ["codex", "antigravity", "claude", "grok", "cursor", "kimi", "qwen", "workbuddy"]) {
+  for (const host of ["codex-web", "antigravity", "claude", "grok", "kimi", "qwen", "workbuddy"]) {
     const videoGen = await read(`${host}/skills/video-gen/SKILL.md`);
     assert.match(videoGen, /read `video-remake` first and use `submit_video_remake`/, `${host} video-gen`);
   }
@@ -87,11 +86,10 @@ test("top-level plugin basics, desktop connect skills, and video-gen route remak
 
 test("Seedance 2.5 references route real-person/face swaps to submit_video_remake instead of raw taskMode edit", async () => {
   for (const refPath of [
-    "codex/skills/video-gen/references/seedance25.md",
+    "codex-web/skills/video-gen/references/seedance25.md",
     "antigravity/skills/video-gen/references/seedance25.md",
     "claude/skills/video-gen/references/seedance25.md",
     "grok/skills/video-gen/references/seedance25.md",
-    "cursor/skills/video-gen/references/seedance25.md",
     "kimi/skills/video-gen/references/seedance25.md",
     "qwen/skills/video-gen/references/seedance25.md",
     "workbuddy/skills/video-gen/references/seedance25.md",

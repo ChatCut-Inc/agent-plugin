@@ -21,13 +21,13 @@ async function walkDereferenced(directory) {
   return files;
 }
 
-test("workbuddy video-translation uses live hosted video_translation schema and WorkBuddy chat review", async () => {
+test("workbuddy video-translation uses live Desktop video_translation schema and WorkBuddy chat review", async () => {
   const skill = await readFile(
     join(workbuddyRoot, "skills/video-translation/SKILL.md"),
     "utf8",
   );
 
-  // Uses actual hosted MCP tool name and live action schema
+  // Uses actual Desktop MCP tool name and live action schema
   assert.match(skill, /`video_translation`/);
   assert.doesNotMatch(skill, /submit_video_translation/);
   assert.match(skill, /action:\s*"list_languages"/);
@@ -40,7 +40,7 @@ test("workbuddy video-translation uses live hosted video_translation schema and 
   assert.match(skill, /generationCreditEstimates/);
   assert.match(skill, /seed-audio-1\.5/);
 
-  // Verifies hosted inline read_script contract
+  // Verifies Desktop inline read_script contract
   assert.match(skill, /`read_script`/);
   assert.match(skill, /structuredContent\.libraryDocs/);
   assert.match(skill, /library\/<slug>\.md/);
@@ -103,7 +103,7 @@ test("workbuddy dereferenced package has no incompatible ChatCut widgets, retire
   const files = await walkDereferenced(workbuddyRoot);
   assert.ok(files.length > 0);
   const forbidden =
-    /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice|submit_video_translation|\bget_guidelines\b/;
+    /<widget\b|<form-textarea\b|<form-visual\b|<choices\b|<clone-voice|import_media|upload-media|submit_export|track_export|submit_video_translation|submit_shader|create_shader_from_code|submit_motion_graphic|create_motion_graphic_from_code|\bget_guidelines\b/;
 
   for (const file of files) {
     if (/\.(png|jpg|jpeg|gif|ico|zip)$/i.test(file)) continue;
@@ -116,11 +116,11 @@ test("workbuddy dereferenced package has no incompatible ChatCut widgets, retire
   }
 });
 
-test("workbuddy v1.1.0 retains shared video/music upgrades, OAuth config, export skill, and manifest", async () => {
+test("workbuddy Desktop retains shared video/music upgrades, local MCP, export skill, and manifest", async () => {
   const manifest = JSON.parse(
     await readFile(join(workbuddyRoot, ".codebuddy-plugin/plugin.json"), "utf8"),
   );
-  assert.equal(manifest.version, "1.1.0");
+  assert.equal(manifest.version, "1.1.11");
   assert.ok(manifest.skills.includes("./skills/video-translation"));
   assert.ok(manifest.skills.includes("./skills/voice"));
   assert.ok(manifest.skills.includes("./skills/video-gen"));
@@ -128,8 +128,18 @@ test("workbuddy v1.1.0 retains shared video/music upgrades, OAuth config, export
   assert.ok(manifest.skills.includes("./skills/export"));
 
   const mcp = JSON.parse(await readFile(join(workbuddyRoot, ".mcp.json"), "utf8"));
-  assert.equal(mcp.mcpServers.chatcut.url, "https://api.chatcut.io/api/external-mcp/mcp");
-  assert.equal(mcp.mcpServers.chatcut.headers["x-chatcut-mcp-client"], "workbuddy");
+  assert.equal(mcp.mcpServers.chatcut_desktop.env.CHATCUT_MCP_CLIENT, "workbuddy");
+  assert.deepEqual(manifest.dependencies, { mcpServers: "./.mcp.json" });
+  const agent = await readFile(join(workbuddyRoot, manifest.agents[0]), "utf8");
+  assert.match(agent, /CHATCUT_MCP_CLIENT=workbuddy/);
+  assert.match(agent, /CHATCUT_MCP_CLIENT='workbuddy'/);
+  assert.match(agent, /@chatcut\/cli@0\.1\.6 connect --no-install --json/);
+  assert.doesNotMatch(agent, /@chatcut\/cli@(?!0\.1\.6\s)|browserHandoff|upload-media/);
+  assert.match(agent, /get_active_project/);
+  assert.match(agent, /surface: "desktop"/);
+  const media = await readFile(join(workbuddyRoot, "skills/asset-import/SKILL.md"), "utf8");
+  assert.match(media, /push_asset/);
+  assert.doesNotMatch(media, /upload-media|S3/);
 
   const videoGen = await readFile(join(workbuddyRoot, "skills/video-gen/SKILL.md"), "utf8");
   assert.match(videoGen, /seedance25|Seedance 2\.5/i);
@@ -140,5 +150,16 @@ test("workbuddy v1.1.0 retains shared video/music upgrades, OAuth config, export
   assert.ok(songRef.length > 100);
 
   const exportSkill = await readFile(join(workbuddyRoot, "skills/export/SKILL.md"), "utf8");
-  assert.match(exportSkill, /submit_export/);
+  assert.match(exportSkill, /`export`/);
+  assert.match(exportSkill, /track_progress/);
+  assert.doesNotMatch(exportSkill, /submit_export|track_export/);
+});
+
+test("WorkBuddy imports editable Desktop effects and frame-rate-aware graphics", async () => {
+  const effects = await readFile(join(workbuddyRoot, "skills/shader-gen/SKILL.md"), "utf8");
+  assert.match(effects, /browse_library/);
+  assert.match(effects, /create-pixel-processor/);
+  assert.match(effects, /\.cube.*push_asset/);
+  const motion = await readFile(join(workbuddyRoot, "skills/motion-graphics/SKILL.md"), "utf8");
+  assert.match(motion, /useCurrentFrame.*fps.*frame \/ fps/);
 });

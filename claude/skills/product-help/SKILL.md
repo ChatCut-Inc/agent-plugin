@@ -1,1 +1,1 @@
-../../../codex/skills/product-help/SKILL.md
+../../../codex-web/skills/product-help/SKILL.md

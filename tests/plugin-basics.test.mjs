@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const hosts = [
-  ["codex", "codex/skills/chatcut-plugin-basics/", "codex mcp login chatcut"],
+  ["codex-web", "codex-web/skills/chatcut-plugin-basics/", "codex mcp login chatcut"],
   ["claude", "claude/skills/chatcut-plugin-basics-claude/", "claude mcp add-json --scope user chatcut"],
   ["antigravity", "antigravity/skills/chatcut-plugin-basics/", "agy plugin list"],
 ];

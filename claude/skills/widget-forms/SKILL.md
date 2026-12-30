@@ -1,1 +1,1 @@
-../../../codex/skills/widget-forms/SKILL.md
+../../../codex-web/skills/widget-forms/SKILL.md

@@ -1,1 +1,1 @@
-../../../../codex/skills/talking-head-guide/references/audio-and-music.md
+../../../../codex-web/skills/talking-head-guide/references/audio-and-music.md

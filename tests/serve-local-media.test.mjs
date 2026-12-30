@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const helpers = [
   "claude/skills/asset-import/scripts/serve-local-media.mjs",
-  "codex/skills/asset-import/scripts/serve-local-media.mjs",
+  "codex-web/skills/asset-import/scripts/serve-local-media.mjs",
   "grok/skills/asset-import/scripts/serve-local-media.mjs",
   "kimi/skills/chatcut-media-guide/scripts/serve-local-media.mjs",
 ];

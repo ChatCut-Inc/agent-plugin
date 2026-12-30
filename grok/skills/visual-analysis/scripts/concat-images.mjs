@@ -1,1 +1,1 @@
-../../../../codex/skills/visual-analysis/scripts/concat-images.mjs
+../../../../codex-web/skills/visual-analysis/scripts/concat-images.mjs

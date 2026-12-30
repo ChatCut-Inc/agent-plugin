@@ -5,12 +5,12 @@ description: Use when a video/audio task needs ChatCut transcription, captions, 
 
 # Transcription
 
-For newly imported local/client-held media, use `import_media` to start transcription, then wait with `track_progress`.
+Import requested local files with the Desktop media API or `push_asset`. Follow the current Desktop transcription skill and tool schema.
 
 Typical flow:
 
 1. `read_project` with `view: "assets"` to get the video/audio asset ID and transcript status.
-2. If this is a fresh client-held import, make sure it went through `import_media action=create_session` plus the ChatCut media import helper.
+2. If transcription has not started, use the Desktop transcription action exposed for this asset, such as `trigger_transcript`.
 3. Call `track_progress` with `action:"wait"`, `target:"transcription"`, and `assetIds` set to the asset ID or prefix.
 4. Use `find_transcript` to search transcript text and confirm word timestamps.
 5. Use `edit_captions` action `enable` or `read_captions` as needed once transcription is ready.
@@ -25,9 +25,7 @@ Example:
 }
 ```
 
-For S3-backed assets imported through the helper, finalization starts ASR but does not wait. Always use `track_progress` for readiness.
-
-For local-only video assets with `local-only; original upload deferred` in `read_project`, transcription cannot run until the bytes are reachable by the backend. Import the source again via the `asset-import` skill (which uploads to S3) or `download_media` from a public URL; do not ask the user to relink it manually in the editor.
+For offline or missing media, check the source path in Desktop and ask the user to relink it. Keep the original project asset. Confirm any required network processing with the user.
 
 ## Stuck Transcription And Retry
 
@@ -35,7 +33,7 @@ Do not declare transcription stuck from one non-terminal status. Base the decisi
 
 1. Read the asset with `read_project` `view: "assets"` and note its duration when available.
 2. Start counting elapsed wait time from the first `track_progress` `action:"wait"` or from the earliest reliable in-task timestamp where WorkBuddy observed transcription as pending/running.
-3. If transcription reports an explicit failed, errored, or timed-out terminal state, retry immediately after confirming the asset is remote-ready and is video/audio.
+3. If transcription reports an explicit failed, errored, or timed-out terminal state, retry immediately after confirming the asset is available locally and is video/audio.
 4. If transcription remains pending/running with no failure, treat it as stuck only after elapsed wait time exceeds `max(5 minutes, min(60 minutes, 2 × asset duration))`. For example, wait at least 5 minutes for a 30-second clip, about 20 minutes for a 10-minute asset, and about 60 minutes for a 1-hour or longer asset.
 5. If duration is unknown, wait at least 10 minutes across more than one `track_progress` call before treating it as stuck, unless the tool reports an explicit failure.
 

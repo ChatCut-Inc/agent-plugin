@@ -1,1 +1,1 @@
-../../../codex/skills/visual-analysis/SKILL.md
+../../../codex-web/skills/visual-analysis/SKILL.md

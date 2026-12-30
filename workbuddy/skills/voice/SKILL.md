@@ -42,10 +42,10 @@ Before asking for clone details or collecting a new recording, run **`manage_voi
 
 ### 3. Prepare the reference audio asset (`sourceAssetId`)
 
-- On hosted Web MCP, `manage_voice({ action: "clone", voiceType: "custom", ... })` requires **`sourceAssetId` to be a project audio asset** in the current Web project (`10–180 seconds`, `<= 25 MiB`, supported audio formats such as WAV, MP3, M4A, AAC, OGG, FLAC, or WebM; recommend 30–60 seconds of clean solo speech without music or background noise).
+- On Desktop MCP, `manage_voice({ action: "clone", voiceType: "custom", ... })` requires **`sourceAssetId` to be a project audio asset** in the current Desktop project (`10–180 seconds`, `<= 25 MiB`, supported audio formats such as WAV, MP3, M4A, AAC, OGG, FLAC, or WebM; recommend 30–60 seconds of clean solo speech without music or background noise).
 - Never pass a local file path, URL, or raw bytes as `sourceAssetId`.
 - If the user attaches a local audio sample, import it first via `asset-import` to get an audio `assetId`.
-- If the clean speaker sample is inside a project video or detached timeline audio, extract/export that clean audio segment (for example via `submit_export` audio for the target range, or local extraction + `asset-import` when local bytes are available) and import it as a project **audio asset** first, then pass that audio asset's ID as `sourceAssetId`.
+- If the clean speaker sample is inside a project video or detached timeline audio, extract/export that clean audio segment (for example via `export` audio for the target range, or local extraction + `asset-import` when local bytes are available) and import it as a project **audio asset** first, then pass that audio asset's ID as `sourceAssetId`.
 - Ask the user to record or attach a new audio sample only when the current project does not contain a usable clean passage.
 
 ### 4. Collect missing fields and explicit consent in WorkBuddy chat / `AskUserQuestion`

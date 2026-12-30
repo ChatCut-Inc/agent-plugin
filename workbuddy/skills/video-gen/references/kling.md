@@ -1,1 +1,1 @@
-../../../../codex/skills/video-gen/references/kling.md
+../../../../codex-web/skills/video-gen/references/kling.md

@@ -1,1 +1,1 @@
-../../../../codex/skills/video-gen/references/seedance2.md
+../../../../codex-web/skills/video-gen/references/seedance2.md

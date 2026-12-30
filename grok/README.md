@@ -7,7 +7,7 @@ graphics, generate media, and export finished work. Available tools and generati
 models depend on the connected ChatCut account and its current access.
 
 This is the Grok Bot listing. Cursor uses the separate `cursor/` listing in the
-same repository, with the same skills.
+same repository and connects to ChatCut Desktop.
 
 Edits remain editable in the ChatCut timeline. The plugin does not replace a project with a locally flattened video unless the user explicitly requests a rendered deliverable.
 
@@ -78,7 +78,7 @@ for reconnecting an existing installation.
 ```text
 .cursor-plugin/plugin.json   Cursor-format manifest consumed by Grok Bot
 mcp.json                     Hosted ChatCut MCP connection
-skills/                      ChatCut workflow skills, mirrored in ../cursor/skills
+skills/                      ChatCut Web workflow skills
 assets/                      Plugin logo and widget media manifest
 LICENSE                      Apache License 2.0
 ```

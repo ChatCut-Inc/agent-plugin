@@ -1,1 +1,1 @@
-../../../../codex/skills/voice/references/video-sync.md
+../../../../codex-web/skills/voice/references/video-sync.md

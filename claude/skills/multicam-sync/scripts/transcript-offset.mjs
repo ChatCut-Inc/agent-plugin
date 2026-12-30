@@ -1,1 +1,1 @@
-../../../../codex/skills/multicam-sync/scripts/transcript-offset.mjs
+../../../../codex-web/skills/multicam-sync/scripts/transcript-offset.mjs
