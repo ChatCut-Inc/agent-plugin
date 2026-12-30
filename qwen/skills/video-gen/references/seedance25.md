@@ -1,1 +1,1 @@
-../../../../kimi/skills/video-gen/references/seedance25.md
+../../../../kimi-web/skills/video-gen/references/seedance25.md

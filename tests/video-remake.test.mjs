@@ -16,7 +16,7 @@ test("top-level video-remake skill is packaged across every generation-capable h
   assert.match(canonical, /estimate_generation/);
   assert.match(canonical, /plan\.place/);
 
-  for (const host of ["claude", "grok", "kimi", "qwen", "workbuddy"]) {
+  for (const host of ["claude", "grok", "kimi-web", "qwen", "workbuddy"]) {
     assert.equal(
       await readlink(new URL(`${host}/skills/video-remake/SKILL.md`, root)),
       "../../../codex-web/skills/video-remake/SKILL.md",
@@ -78,7 +78,7 @@ test("top-level plugin basics, desktop connect skills, and video-gen route remak
   assert.match(doubao, /chatcut-viral-video-cloner/);
   assert.match(doubao, /submit_video_remake/);
 
-  for (const host of ["codex-web", "antigravity", "claude", "grok", "kimi", "qwen", "workbuddy"]) {
+  for (const host of ["codex-web", "antigravity", "claude", "grok", "kimi-web", "qwen", "workbuddy"]) {
     const videoGen = await read(`${host}/skills/video-gen/SKILL.md`);
     assert.match(videoGen, /read `video-remake` first and use `submit_video_remake`/, `${host} video-gen`);
   }
@@ -90,7 +90,7 @@ test("Seedance 2.5 references route real-person/face swaps to submit_video_remak
     "antigravity/skills/video-gen/references/seedance25.md",
     "claude/skills/video-gen/references/seedance25.md",
     "grok/skills/video-gen/references/seedance25.md",
-    "kimi/skills/video-gen/references/seedance25.md",
+    "kimi-web/skills/video-gen/references/seedance25.md",
     "qwen/skills/video-gen/references/seedance25.md",
     "workbuddy/skills/video-gen/references/seedance25.md",
     "qwen-assistant/chatcut-ai-video-remake/references/video-gen/references/seedance25.md",

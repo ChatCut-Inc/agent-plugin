@@ -1,1 +1,1 @@
-../../../../kimi/skills/music/references/song.md
+../../../../kimi-web/skills/music/references/song.md

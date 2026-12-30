@@ -1,1 +1,1 @@
-../../../../kimi/skills/video-gen/references/omni.md
+../../../../kimi-web/skills/video-gen/references/omni.md
