@@ -1,6 +1,6 @@
 {
   "name": "chatcut-desktop",
-  "version": "1.12.2",
+  "version": "1.12.3",
   "description": "Edit talking-head videos, animate graphics and generate voiceovers on an editable timeline in ChatCut Desktop. Get help downloading the app and connecting its local tools.",
   "author": {
     "name": "ChatCut",
@@ -40,7 +40,7 @@
   "interface": {
     "displayName": "ChatCut",
     "shortDescription": "Edit, animate & generate video",
-    "longDescription": "Turn your footage into an editable video in ChatCut Desktop. Describe the changes you want in chat, then open the timeline to adjust any cut, caption or graphic yourself.\n\nEdit talking-head videos\nCut pauses, filler words and repeated takes. Add animated captions, B-roll, music and sound effects, or reframe an interview into vertical shorts.\n\nCreate motion graphics\nIntroduce a speaker with an animated title, highlight key points as they come up and finish with an end card.\n\nGenerate assets for your edit\nWrite and time a voiceover to your cuts. Generate images, video clips, music and sound effects, or translate and dub a video. Check the result and export an MP4.\n\nUse a local chat on the computer with your footage. The plugin guides you through downloading ChatCut Desktop and connecting its local tools. Some features require sign-in and cloud processing. Existing ChatCut Web projects stay on the web.",
+    "longDescription": "Turn your footage into an editable video in ChatCut Desktop. Describe the changes you want in chat, then open the timeline to adjust any cut, caption or graphic yourself.\n\nEdit talking-head videos\nCut pauses, filler words and repeated takes. Add animated captions, B-roll, music and sound effects, or reframe an interview into vertical shorts.\n\nCreate motion graphics\nIntroduce a speaker with an animated title, highlight key points as they come up and finish with an end card.\n\nGenerate assets for your edit\nWrite and time a voiceover to your cuts. Generate images, video clips, music and sound effects, or translate and dub a video. Check the result and export an MP4.\n\nUse a local chat on the computer with your footage. The plugin guides you through downloading ChatCut Desktop and connecting its local tools. Some features require sign-in and cloud processing. Existing ChatCut Web projects stay on the web. If this chat is already connected to ChatCut Web and Desktop is not installed, you can finish your edit in Web first.",
     "developerName": "ChatCut",
     "category": "Creativity",
     "capabilities": [
