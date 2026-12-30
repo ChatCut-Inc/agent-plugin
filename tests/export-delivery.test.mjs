@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const codexExport = await read("codex-web/skills/export/SKILL.md");
 const claudeExport = await read("claude/skills/export/SKILL.md");
 const grokExport = await read("grok/skills/export/SKILL.md");
-const kimiExport = await read("kimi/skills/chatcut-export-guide/SKILL.md");
+const kimiExport = await read("kimi-web/skills/chatcut-export-guide/SKILL.md");
 
 // An earlier local-delivery rewrite never reached the published plugin, and the
 // cloud-link wording kept sending agents to cloud rendering.

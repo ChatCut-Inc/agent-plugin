@@ -59,7 +59,7 @@ ChatCut's plugin (MCP) works with ChatCut Desktop on your computer (recommended;
 | Grok Bot | Use **ChatCut Web** for Connect apps and phones, or approve local commands for **ChatCut Desktop** | [Local commands](./grok-desktop/README.md) · [Web](./grok/README.md) |
 | Gemini CLI | `gemini extensions install https://github.com/ChatCut-Inc/agent-plugin --ref main` | [Gemini CLI guide](#gemini-cli) |
 | Google Antigravity | `Read ChatCut.io/antigravity to install ChatCut` | [Antigravity guide](https://chatcut.io/antigravity-plugin?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) |
-| Kimi Work | Type `/`, choose **Plugin Builder** and send it `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`. Install it under **Plugins → Personal** (插件 → 个人), then select **Login** on the ChatCut connector card | [Kimi Work guide](./kimi/README.md) |
+| Kimi Work | Use **Plugin Builder** with `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`, install **ChatCut Desktop** under **Plugins → Personal** and select it with `/` in a new task | [Desktop](./kimi/README.md) · [Web](./kimi-web/README.md) |
 | WorkBuddy | `Read ChatCut.io/desktop to install ChatCut`, or open **Experts · Skills · Connectors** (专家·技能·连接器) → **Experts** (专家), search **ChatCut**, open the official **ChatCut 视频剪辑师** expert and select **Summon** (召唤) | [WorkBuddy guide](https://chatcut.io/workbuddy?utm_source=github&utm_medium=readme&utm_campaign=agent-plugin) · [WorkBuddy expert guide](./workbuddy/README.md) |
 | Doubao Work (豆包工作) | In the sidebar, open **Plugins · Skills** (插件 · 技能) → **Plugins** (插件), search **ChatCut** and open it, select **Install** (安装) on its ChatCut connector, then **Use in chat** (在对话中使用). It installs ChatCut Desktop if needed | [Doubao Work guide](./doubao/README.md) |
 | Qwen Work (千问办公) | Enable `chatcut_desktop` or add the local connector from the kit | [Qwen Work guide](./qwen/README.md) |
@@ -245,7 +245,7 @@ ChatCut edits your own footage and generates new media, and the result is an edi
 - `antigravity/` - the Google Antigravity hosted Web plugin package.
 - `antigravity/plugin.json` - Antigravity plugin metadata.
 - `antigravity/mcp_config.json` - Antigravity MCP server configuration.
-- `kimi/` - the Kimi Work plugin package, with mandatory basics, core craft skills, and in-app browser adapters; see [its package and migration guide](./kimi/README.md).
+- [`kimi/`](./kimi/README.md) connects Kimi Work to the local Desktop app. [`kimi-web/`](./kimi-web/README.md) keeps the hosted OAuth connector and in-app editor for Web projects.
 - `workbuddy/` - the WorkBuddy expert package for ChatCut Desktop; see [its README](./workbuddy/README.md).
 - `doubao/` - the Doubao Work (豆包工作) Skill package for ChatCut Desktop; see [its README](./doubao/README.md).
 - `qwen/` - the Qwen Work (千问办公) expert kit for ChatCut Desktop, see [its README](./qwen/README.md).

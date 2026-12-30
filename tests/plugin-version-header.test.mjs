@@ -11,8 +11,8 @@ const hosts = [
   ["antigravity", "antigravity/plugin.json", "antigravity/mcp_config.json", "headers"],
   ["codex-web", "codex-web/.codex-plugin/plugin.json", "codex-web/.mcp.json", "http_headers"],
   ["grok", "grok/.cursor-plugin/plugin.json", "grok/mcp.json", "headers"],
-  ["kimi", "kimi/kimi.plugin.json", "kimi/.mcp.json", "http_headers"],
-  ["kimi manifest", "kimi/kimi.plugin.json", "kimi/kimi.plugin.json", "headers"],
+  ["kimi-web", "kimi-web/kimi.plugin.json", "kimi-web/.mcp.json", "http_headers"],
+  ["kimi-web manifest", "kimi-web/kimi.plugin.json", "kimi-web/kimi.plugin.json", "headers"],
 ];
 
 for (const [host, manifestPath, mcpPath, headersKey] of hosts) {

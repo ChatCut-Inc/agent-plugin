@@ -14,7 +14,7 @@ const helpers = [
   "claude/skills/asset-import/scripts/serve-local-media.mjs",
   "codex-web/skills/asset-import/scripts/serve-local-media.mjs",
   "grok/skills/asset-import/scripts/serve-local-media.mjs",
-  "kimi/skills/chatcut-media-guide/scripts/serve-local-media.mjs",
+  "kimi-web/skills/chatcut-media-guide/scripts/serve-local-media.mjs",
 ];
 const origin = "https://app.chatcut.io";
 const content = "0123456789";

@@ -1,69 +1,19 @@
-# ChatCut for Kimi Work
+# ChatCut Desktop for Kimi Work
 
-Kimi Work agents use natural-language requests to build **editable ChatCut video projects**. This package keeps Kimi's hosted OAuth connection and live in-app editor while adding the full editing craft catalog.
+Use this plugin for local projects on the computer running Kimi Work and [ChatCut Desktop](https://chatcut.io/desktop). For an existing Web project, keep the [ChatCut Web plugin](../kimi-web/README.md) and its Login connection. Installing Desktop does not move projects between the two.
 
-## Install and connect
+## Install
 
-Import the packaged directory/ZIP through Kimi Work's supported plugin installation flow, then use **Login** on the ChatCut connector card. Start a fresh conversation after upgrading so Kimi discovers the new skills. Do not install a second `chatcut` MCP server or copy another host's configuration.
+1. Open ChatCut Desktop on macOS 13+ or Windows x64. The local connector runs `npx -y @chatcut/cli@0.1.6 mcp` with `CHATCUT_MCP_CLIENT=kimi_work`. It needs Node.js 22+ and npx available to Kimi. Kimi Work may use its own Node installation.
+2. In Kimi Work, type `/`, select **Plugin Builder** and give it the folder URL `https://github.com/ChatCut-Inc/agent-plugin/tree/main/kimi`. Keep the local `chatcut_desktop` server, command, arguments and environment from the manifest.
+3. Open **Plugins → Personal** (插件 → 个人), select **ChatCut Desktop** and review the installation prompt. Kimi may count plugin requests against your plan.
+4. Start a **new task**, choose **Manual approval** (手动批准), type `/` and select **ChatCut Desktop**. Ask it to use the plugin's active project tool once and report the surface and project ID. Approve only the expected read with empty arguments.
+5. A successful read returns `surface: "desktop"`. A null project ID means no project is selected. A Connected label alone does not verify access. Sign in inside ChatCut Desktop for account features.
 
-- Entry point: `kimi.plugin.json`; all skills are under `skills/`.
-- Compatibility metadata: `.mcp.json`, `.app.json`, root icon and brand assets from the Kimi-provided 0.1.4 package.
-- Hosted endpoint / OAuth resource: `https://api.chatcut.io/api/external-mcp/mcp`.
-- Attribution headers: `x-chatcut-mcp-client: kimi_work`, `x-chatcut-mcp-surface: embedded-preview`, and `x-chatcut-plugin-version` set to the package version.
-- This Kimi-only package intentionally has no `.codex-plugin` or `.cursor-plugin` manifest.
+## If the tool is missing
 
-The source package is version **0.1.6**. It follows the independent-directory delivery used by `plugins/grok` (PR #4099), but draws craft from the current repository rather than copying Grok's older MG instructions. Source baseline: `600fa53770`.
+- On a slow first download Kimi Work 3.2.35 can time out after 30 seconds. With your approval, run `npx -y @chatcut/cli@0.1.6 --version` once on the same computer using the same npm cache as Kimi. On Windows PowerShell use `npx.cmd`. Wait for `0.1.6` before starting a new task and selecting the plugin with `/`. A different npm cache will not prepare Kimi's copy.
+- If Kimi reports an unregistered tool, select the plugin explicitly in the new task. Ask for the active project by purpose. Kimi can shorten tool names. Use the name from its tool list and invoke the plugin directly.
+- If only setup tools appear, check Desktop's status and any pending connection approval. Keep other servers and deliberate opt-outs intact. If access still fails, report the original error and the installed versions.
 
-## Mandatory basics
-
-Keep `chatcut-plugin-basics-kimi-work` as the Kimi-specific entry point. Both its discovery `description` and the manifest's `skillInstructions` require loading the complete skill **before the first ChatCut MCP call**, including project discovery. This is an instruction-level requirement, not a claim that Kimi's runtime enforces a pre-call hook. That host behavior still needs an installed-client check.
-
-After creating or targeting a project, use `chatcut-editor-handoff` to open the exact returned handoff URL in the in-app browser before further edits. The browser URL keeps login/layout parameters; user-visible links use the clean editor URL.
-
-## Audit of the supplied 0.1.4 package
-
-| Original component                                  | Decision in this package                                                                                                                                                |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kimi.plugin.json`, `.mcp.json`, `.app.json`, icons | Keep Kimi transport, OAuth, app identity, and branding; update package version, capability description, mandatory basics instruction, and source-code license metadata. |
-| All eight supplied Kimi skills                      | Keep their names and contents from the Kimi-provided 0.1.4 package, including its connection, editor, import, editing, caption, export, and verification behavior.      |
-| Skills absent from the supplied package             | Add distinct ChatCut capabilities without replacing the Kimi-authored workflows: MG, multicam, generation, voice/music, product help, and error diagnosis.              |
-| `.codex-plugin/plugin.json`                         | Omit from the Kimi distribution; it is another host's discovery entry.                                                                                                  |
-| Old README installation commands                    | Replace private repository paths and the outdated three-skill copy recipe with this self-contained package.                                                             |
-
-## Included skills (19)
-
-- Preserved Kimi skills: `chatcut-plugin-basics-kimi-work`, `chatcut-connect`, `chatcut-editor-handoff`, `chatcut-media-guide`, `chatcut-editing-guide`, `chatcut-captions-guide`, `chatcut-export-guide`, `chatcut-verification-guide`.
-- Added capabilities not covered by that set: `create-motion-graphics`, `multicam-sync`, `digital-human`, `music`, `voice`, `video-gen`, `video-translation`, `shader-gen`, `product-help`, `known-errors`.
-
-References, MG font/composition guidance, and the multicam transcript-offset helper are included. Skill references resolve inside this package, not in a `.claude` workspace. Added skills defer media import to Kimi's original `chatcut-media-guide`; MGs use direct inline authoring; host interaction follows the mechanics already supplied by Kimi Work.
-
-`product-help` is the current Docs-first version: it searches and opens the latest official ChatCut Docs, Releases, and Changelog instead of embedding changeable product facts.
-
-## Validate and package (monorepo maintainers)
-
-From the monorepo root:
-
-```sh
-node scripts/check-kimi-plugin.mjs
-```
-
-Create a new archive outside the source tree, with the manifest at the ZIP root:
-
-```sh
-cd plugins/kimi
-zip -r /path/to/chatcut-kimi-work-0.1.6.zip .
-```
-
-Use a new output filename or a fresh directory: updating an old ZIP in place can retain removed skills. No other host package, repository files, or absolute symlinks are needed. The existing plugin snapshot workflow publishes `kimi/` alongside the other hosts.
-
-Keep this directory a reviewable, expanded release snapshot like `grok/`. On updates, preserve the Kimi-supplied skills, refresh only the additional capabilities from their canonical sources, and keep `product-help` aligned with the current Docs-first source. Bump the Kimi package version when changing its distributed content.
-
-## Acceptance and safety boundaries
-
-Local checks validate package structure, JSON configuration agreement, skill references, and helper syntax. They do not prove installation, skill auto-loading, OAuth, browser rendering, or media playback in Kimi Work.
-
-For installed-client acceptance: list projects without opening one; create/select a project and confirm one-tab handoff with the media layout; import approved media through the Kimi-provided flow; make a simple edit and caption change; create an editable MG after visual style alignment; verify the project; export only on request. Check that basics is read before the first tool. No paid generation is needed just to check package installation.
-
-Imported files go to ChatCut cloud storage only with the user's authorization. A denied transfer must not be bypassed. Host OAuth tokens never go into shell/configuration; boot-token links stay in browser control. Chargeable generation and voice cloning follow their explicit confirmation/consent requirements.
-
-Plugin source is licensed under Apache-2.0 (see `LICENSE`, matching the other official plugin packages). Use of the hosted service is subject to ChatCut's service terms. Support: [chatcut.io](https://chatcut.io).
+See [Kimi Work's plugin center](https://www.kimi.com/help/kimi-work/plugin-center) for personal plugins and task selection.

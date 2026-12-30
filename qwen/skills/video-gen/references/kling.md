@@ -1,1 +1,1 @@
-../../../../kimi/skills/video-gen/references/kling.md
+../../../../kimi-web/skills/video-gen/references/kling.md

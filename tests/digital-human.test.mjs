@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-for (const host of ["codex-web", "claude", "antigravity", "grok", "kimi", "qwen"]) {
+for (const host of ["codex-web", "claude", "antigravity", "grok", "kimi-web", "qwen"]) {
   test(`${host} digital-human uses characters without retired avatar actions`, async () => {
     const skill = await read(`${host}/skills/digital-human/SKILL.md`);
     assert.match(skill, /manage_character/);
