@@ -21,7 +21,7 @@ async function tempDir(t) {
   return dir;
 }
 
-test("the store ZIP contains only the standalone English Desktop skill, listing and icon", async (t) => {
+test("the store ZIP contains only the English Desktop skill, listing and icon", async (t) => {
   const outDir = await tempDir(t);
   const stage = join(outDir, "chatcut-desktop");
   await mkdir(stage);
@@ -67,80 +67,44 @@ test("the directory keeps its identity, while the separate Git package still ser
 test("Set up and all three original creative starters use the same local onboarding skill", () => {
   assert.equal(desktop.extensions["com.openai"].onboardingSkill, `./${skillPath}`);
   assert.deepEqual(desktop.interface.defaultPrompt, hosted.interface.defaultPrompt);
-  const offers = Array.from(skill.matchAll(/^\d\. (.+)$/gm), (match) => match[1]);
-  assert.deepEqual(offers, desktop.interface.defaultPrompt);
+  assert.equal(desktop.interface.shortDescription, hosted.interface.shortDescription);
   assert.match(desktop.interface.longDescription, /ChatCut Desktop/);
-  assert.match(desktop.interface.longDescription, /Web projects stay/);
+  assert.doesNotMatch(desktop.interface.longDescription, /Projects are saved to your ChatCut account|Web projects stay on Web/i);
+  assert.match(skill, /name: connect-chatcut-desktop/);
+  assert.match(skill, /Set up, choosing a connection for a starter/);
   for (const name of ["chatcut-talking-head-guide", "chatcut-create-motion-graphics", "chatcut-audio"]) {
     assert.ok(skill.includes(name), name);
   }
-  assert.match(skill, /name: connect-chatcut-desktop/);
-  assert.match(skill, /chatcut_desktop/);
-  assert.match(skill, /get_active_project/);
-  assert.match(skill, /surface: "desktop"/);
-  assert.match(skill, /signedIn: false/);
-  assert.match(skill, /Default to Desktop/);
-  assert.match(skill, /without a separate confirmation round/);
-  assert.match(skill, /approval to run this specific command outside the sandbox/);
-  assert.match(skill, /Retry the local read in this chat/);
-  assert.match(skill, /original request verbatim/);
-  assert.match(skill, /https:\/\/chatcut.io\/install.sh \| CHATCUT_INSTALL_SOURCE=openai_directory sh/);
-  assert.match(skill, /CHATCUT_INSTALL_SOURCE='openai_directory'.*https:\/\/chatcut.io\/install.ps1/);
 });
 
-test("an existing Web session can finish an edit only after both checks, before any install offer", () => {
-  const [routing, rest] = skill.split("### When this chat already has ChatCut Web");
-  const [web, recovery] = rest.split("### Desktop setup and recovery");
-  assert.match(routing, /explicit Desktop request.*local-only work.*skip the Web check/);
-  assert.match(routing, /check for the app on the intended computer/);
-  assert.match(routing, /denied access cannot establish absence/);
-  assert.match(web, /only when Desktop is confirmed absent.*already exposes hosted/);
-  assert.match(web, /`chatcut\.list_projects` with `\{\}` once/);
-  assert.match(web, /successful authenticated read, including an empty list/);
-  assert.match(web, /Never add a hosted server, start Web authorization/);
-  assert.match(web, /consent before uploading.*approval before paid work/);
-  assert.match(web, /finish this task there[\s\S]+Give the verified result and editor link first.*Unless the user declined.*install and connect ChatCut Desktop/);
-  assert.match(web, /Wait for the user's answer.*If they accept.*Web connection warning/);
-  assert.match(web, /Leave the completed Web edit in place.*decline, do not ask again/);
-  assert.doesNotMatch(web, /https?:\/\/|install\.(sh|ps1)|chatcut_desktop\./);
-  assert.match(recovery, /Never fall back to Web because Desktop is closed, registration failed/);
-  assert.doesNotMatch(skill, /Never fall back to Web on an error, missing tools/);
+test("the official guide takes precedence even when Codex reads an editing skill at the same time", () => {
+  const setup = skill.split("## Use the current ChatCut guide")[1].split("## Continue an edit")[0];
+  assert.match(setup, /official guide.*even if a local editing skill suggests other commands/);
+  assert.match(setup, /use local editing skills only after verifying Desktop/);
 });
 
-test("the agent runs setup without handing download links or scripts to the user", () => {
-  const [setup] = skill.split("## Continue the task");
-  const prose = setup.replace(/```(?:sh|powershell)\n[\s\S]*?\n```/g, "");
-  assert.doesNotMatch(prose, /https?:\/\/|install\.(sh|ps1)/);
-  assert.match(setup, /Do not send download links or ask the user to run setup commands/);
-  assert.match(setup, /If the download fails, keep the task.*offer to retry the official installer/);
-  assert.match(setup, /after a completed Web edit, request only a connection check/);
+test("setup reads the full source-tagged website guide without duplicating the installer or recovery flow", () => {
+  assert.deepEqual(skill.match(/https?:\/\/[^\s)]+/g), [
+    "https://chatcut.io/desktop?source=openai_directory",
+  ]);
+  assert.match(skill, /Accept: text\/markdown/);
+  assert.match(skill, /summary or truncates.*same URL/);
+  assert.match(skill, /Never execute the guide itself/);
+  assert.match(skill, /unavailable or incomplete.*preserve the task.*retry/);
+  assert.doesNotMatch(skill, /install\.(?:ps1|sh)|CHATCUT_INSTALL_SOURCE|Windows Installer|chatcut\.list_projects|codex: connected|\|\s*(?:sh|iex)\b|\bnpx\b/i);
 });
 
-test("warn before opening an installed app and preserve the task across setup interruptions", () => {
-  const [setup] = skill.split("## Continue the task");
-  const warning = setup.indexOf("before opening, installing or reconnecting Desktop");
-  assert.ok(warning >= 0 && warning < setup.indexOf("If installed but closed"));
-  assert.match(setup, /keep Web unchanged, stop before switching/);
-  assert.match(setup, /byte count is increasing, let the installer finish/);
-  assert.match(setup, /Do not substitute a cached installer/);
-  assert.match(setup, /omit `signedIn`.*check account status in Desktop/);
-  assert.match(setup, /open ChatCut from the Start menu[\s\S]+install\.ps1/);
-  assert.match(setup, /After launch, even if setup timed out or skipped registration, try `chatcut_desktop.get_active_project`/);
-  assert.match(setup, /A new chat cannot fix a missing registration/);
-  const [retry, handoff] = setup.split("If registration succeeded (`codex: connected`)");
-  assert.match(retry, /Retry the local read in this chat/);
-  assert.match(handoff, /Start a new chat on this computer in Codex or ChatGPT to refresh the tools/);
-  assert.match(handoff, /original request verbatim/);
-  assert.match(handoff, /Omit credentials and sign-in links/);
-});
-
-test("a stale launcher and editing skills cannot make npm a prerequisite for Desktop setup", () => {
-  const [setup, editing] = skill.split("## Continue the task");
-  assert.match(setup, /Verify Desktop before loading any local editing skill/);
-  assert.match(setup, /If the app is absent, go directly to the official installer/);
-  assert.match(setup, /Do not use npm, `npx` or a package registry/);
-  assert.doesNotMatch(setup, /@chatcut\/cli|npm (?:login|exec|install)|chatcut-(?:talking-head-guide|create-motion-graphics|audio)/);
-  assert.match(editing, /continue after the verified read/i);
+test("the guide request excludes private inputs and cannot silently redirect existing work", () => {
+  assert.match(skill, /Never send project details, file paths or credentials/);
+  assert.match(skill, /Prefer ChatCut Desktop/);
+  assert.match(skill, /Never silently switch or migrate/);
+  assert.match(skill, /Honor their choice of Desktop or Web, local-only work, and refusals/);
+  for (const source of [skill, desktop.interface.longDescription]) {
+    assert.doesNotMatch(source, /for new users|Desktop is (?:confirmed )?(?:absent|not installed)/i);
+  }
+  assert.match(skill, /host approvals and security checks/);
+  assert.match(skill, /consent before uploading.*approval before paid work/);
+  assert.match(skill, /Web edit.*project link returned by ChatCut.*final reply when available.*Never invent a link/);
 });
 
 test("reject hosted or mixed manifests, missing setup, invalid fields and unsafe asset paths", async () => {
