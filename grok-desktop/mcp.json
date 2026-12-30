@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "chatcut_desktop": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@chatcut/cli@0.1.6",
+        "mcp"
+      ],
+      "env": {
+        "CHATCUT_MCP_CLIENT": "grok"
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@
 - **圆角**：borderRadius（从 `branding.spacing`）
 - **按钮/CTA 样式**：如 MG 中有按钮，用 `branding.components` 的样式
 
-先在项目中保存并读取已确认的 Design Style，再按 create-motion-graphics 直接编写可编辑 JSX，通过 create_motion_graphic_from_code 创建素材，使用 edit_item 放入时间线。颜色、字体、Logo 和布局约束必须体现在实际代码和属性中，不假定 designStyle 参数会自动注入，不调用 submit_motion_graphic。
+按已确认的设计风格和 create-motion-graphics 编写本地可编辑 JSX，用 push_asset 导入到当前桌面端项目，放入时间线后检查合成画面。
 
 真实 Logo 和产品图片使用已导入的素材绑定。根据已确认分镜与旁白节奏编排，最后按 verification 查看实际合成画面。
 

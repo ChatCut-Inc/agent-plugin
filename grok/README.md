@@ -1,4 +1,4 @@
-# ChatCut for Grok Bot
+# ChatCut Web for Grok Bot
 
 ChatCut lets Grok Bot agents turn natural-language requests into editable video
 projects through a hosted Model Context Protocol (MCP) server. Agents can create
@@ -6,8 +6,7 @@ projects, import media, edit timelines, transcribe speech, add captions and moti
 graphics, generate media, and export finished work. Available tools and generation
 models depend on the connected ChatCut account and its current access.
 
-This is the Grok Bot listing. Cursor uses the separate `cursor/` listing in the
-same repository and connects to ChatCut Desktop.
+Choose this edition on phones and for Bots working on cloud computers, even when you chat from a laptop. The existing `chatcut` connection continues to work. To access a local project, follow the [approved Desktop command guide](../grok-desktop/README.md). A command connector in Connect apps runs in the cloud.
 
 Edits remain editable in the ChatCut timeline. The plugin does not replace a project with a locally flattened video unless the user explicitly requests a rendered deliverable.
 
@@ -28,7 +27,7 @@ After marketplace approval:
 
 1. Open **Connect apps** in Grok Bot. On a computer it is in the sidebar; in the
    phone app, tap your avatar at the top left, then **Connect apps**.
-2. Find **ChatCut** and select **Add**. If it is not listed, it is not yet
+2. Find **ChatCut Web** (previously **ChatCut**) and select **Add**. If it is not listed, it is not yet
    available through that marketplace.
 3. Select **Authorize** or **Authenticate** and complete ChatCut sign-in in the browser.
 4. If the host shows **Waiting for authorization**, select **Reopen** on the

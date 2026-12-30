@@ -41,7 +41,7 @@ If Firecrawl returns empty data, times out, or hits 403, retry with `waitFor: 50
 
 ## Brand -> Design Style
 
-Whatever the source (scraped page or user-provided materials), the brand becomes this project's Design Style before any generation starts. Save it once with `manage_design_style` `action: "create"`; read it back and explicitly apply it to Web MG code and video prompts.
+Whatever the source (scraped page or user-provided materials), the brand becomes this project's Design Style before any generation starts. Save it once with `manage_design_style` `action: "create"`; read it back and explicitly apply it to Desktop motion graphics and video prompts.
 
 | Brand source                       | designSpec field                                                                                                                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -78,7 +78,7 @@ web_browser({ url: "<url>", formats: ["branding"] });
 // Write the full returned JSON to ai-working/promo/branding.json with the Write tool.
 ```
 
-When a saved result file is available, use a local parser to decode the returned data URI into a real file without echoing the encoded contents. Then use the asset-import upload helper. Do not assume Bun or a built-in agent workspace exists.
+When a saved result file is available, use a local parser to decode the returned data URI into a real file without echoing the encoded contents. Follow `asset-import` to import the local file. Do not assume Bun or a built-in agent workspace exists.
 
 Inspect the saved JSON for the returned logo field, decode its declared base64 or percent-encoded payload, and preserve the correct media type. No bundled runtime or private workspace dependency is required.
 
@@ -104,6 +104,6 @@ wait
 
 ---
 
-## Register assets in the cloud project
+## Import assets into the active Desktop project
 
-Read the asset-import skill before registering local or downloaded files. Use import_media to obtain the upload configuration and the included official upload helper to upload/register each selected file. Keep bounded concurrency and inspect each returned asset ID. Do not call Desktop push_asset with local paths. Use browse_assets to confirm assets are ready before asking the user to approve the selection.
+Follow `asset-import` to register local files and confirm their IDs in this project. Keep local source files available.
